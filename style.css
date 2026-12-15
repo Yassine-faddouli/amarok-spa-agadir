@@ -537,3 +537,43 @@ footer .copy{grid-column:1/-1;border-top:1px solid var(--line);padding-top:28px;
   .cover{aspect-ratio:4/3}
   .except{padding:120px 0}
 }
+
+/* ===== v5 polish ===== */
+/* header hides on scroll down, returns on scroll up */
+header.site{transition:background .4s,backdrop-filter .4s,border-color .4s,transform .45s var(--ease)}
+header.site.hide{transform:translateY(-100%)}
+/* word-by-word headline reveal */
+.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.wd>span{display:inline-block;transform:translateY(105%);transition:transform 1s var(--ease)}
+.in .wd>span,.wd.in>span{transform:none}
+/* images fade when decoded */
+img[loading]{opacity:0;transition:opacity .8s ease}
+img[loading].ok{opacity:1}
+/* consistent media sizing on single-column layouts */
+@media (max-width:900px){
+  .split>.arch,.split>.frame,.split>.pics,.split>.gift-img,.split>div:has(>.poster){max-width:560px;width:100%;margin-left:auto;margin-right:auto}
+  .alt .frame,.feat .frame{aspect-ratio:16/10}
+  .split>.arch{aspect-ratio:4/4.4!important}
+  .why .side{text-align:left}
+}
+@media (max-width:640px){
+  .split>.arch{aspect-ratio:4/4.6!important}
+  .pics .b{bottom:-30px}
+  .split{gap:64px}
+}
+/* price cards: keep footer aligned, nicer single-price spacing */
+.pcard .prices:empty{display:none}
+.pcard>p{flex:1}
+/* hover lift on gallery & cards uses GPU */
+.scard,.pcard,.post,.gal figure,.wcard{will-change:transform}
+/* better tap targets */
+nav.menu .sub a,.mnav a.s{min-height:44px;display:flex;align-items:center}
+.btn-sm{min-height:40px}
+/* hero: subtle grain + vignette for richer depth */
+.hero:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+@media (prefers-reduced-motion:reduce){.wd>span{transform:none!important}img[loading]{opacity:1!important}header.site.hide{transform:none}}
+@media (min-width:641px){.hero-info .wrap{padding-right:112px}}
+.steps.s4{grid-template-columns:repeat(4,1fr)}
+.pgrid.two{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1100px){.steps.s4{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.steps.s4,.pgrid.two{grid-template-columns:1fr}.totop{display:none}}
