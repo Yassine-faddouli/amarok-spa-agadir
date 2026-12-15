@@ -29,11 +29,20 @@ const H=$('#hours');if(H){const {d}=casa();const N=['Dimanche','Lundi','Mardi','
 
 // date & time pickers (no year, 24h slots)
 (function(){const t=new Date();
-  document.querySelectorAll('input[type=date]').forEach(inp=>{const sel=document.createElement('select');sel.id=inp.id;if(inp.hasAttribute('data-req'))sel.setAttribute('data-req','');
-    sel.innerHTML='<option value="">Choisir une date</option>';
-    for(let i=0;i<90;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);let lb=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});lb=lb.charAt(0).toUpperCase()+lb.slice(1);
-      if(i===0)lb='Aujourd’hui · '+lb;else if(i===1)lb='Demain · '+lb;sel.add(new Option(lb,isoD(d)));}
-    const pv=new URLSearchParams(location.search).get('d');sel.value=inp.value||pv||'';inp.replaceWith(sel);});
+  const MO=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+  document.querySelectorAll('input[type=date]').forEach(inp=>{const w=document.createElement('div');w.className='dm';
+    w.innerHTML='<input class="dm-d" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="JJ" aria-label="Jour" autocomplete="off"><span class="dm-s">/</span><input class="dm-m" inputmode="numeric" pattern="[0-9]*" maxlength="2" placeholder="MM" aria-label="Mois" autocomplete="off"><span class="dm-l"></span>';
+    const h=document.createElement('input');h.type='hidden';h.id=inp.id;if(inp.hasAttribute('data-req'))h.setAttribute('data-req','');w.appendChild(h);
+    const dd=w.querySelector('.dm-d'),mm=w.querySelector('.dm-m'),lb=w.querySelector('.dm-l');
+    const calc=()=>{dd.value=dd.value.replace(/\D/g,'');mm.value=mm.value.replace(/\D/g,'');const d=+dd.value,m=+mm.value;h.value='';lb.textContent='';w.classList.remove('bad');
+      if(!d||!m)return;const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());let y=t.getFullYear(),x=new Date(y,m-1,d);if(x<today)x=new Date(++y,m-1,d);
+      if(m>12||d>31||x.getMonth()!==m-1||x.getDate()!==d){w.classList.add('bad');lb.textContent='Date invalide';return;}
+      h.value=isoD(x);let wd=x.toLocaleDateString('fr-FR',{weekday:'long'});lb.textContent=wd.charAt(0).toUpperCase()+wd.slice(1)+' '+d+' '+MO[m-1];w.classList.remove('err');h.classList.remove('err');};
+    dd.addEventListener('input',()=>{calc();if(dd.value.length===2||+dd.value>3)mm.focus();});
+    mm.addEventListener('input',calc);mm.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!mm.value)dd.focus();});
+    const pv=inp.value||new URLSearchParams(location.search).get('d');if(pv&&/^\d{4}-\d{2}-\d{2}$/.test(pv)){dd.value=String(+pv.slice(8));mm.value=String(+pv.slice(5,7));}
+    inp.replaceWith(w);calc();
+    new MutationObserver(()=>{w.classList.toggle('err',h.classList.contains('err'));if(h.classList.contains('err')&&!dd.value)dd.focus();}).observe(h,{attributes:true,attributeFilter:['class']});});
   document.querySelectorAll('input[type=time]').forEach(inp=>{const sel=document.createElement('select');sel.id=inp.id;if(inp.hasAttribute('data-req'))sel.setAttribute('data-req','');
     for(let m=8*60;m<=22*60;m+=30){const v=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;sel.add(new Option(v.replace(':','h'),v));}
     sel.value=inp.value&&[...sel.options].some(o=>o.value===inp.value)?inp.value:'11:00';inp.replaceWith(sel);});
