@@ -698,3 +698,4 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 .ty.unpaid .ty-check svg{stroke:#e89a8c}
 .ty.unpaid .ty-check path{display:none}
 @media print{header.site,footer,.phead,.mbar,.wa-float,.totop,.btns,.fine,#m-retry{display:none!important}body{background:#fff;color:#000}.formcard{border:0!important;background:none!important}.sum-dl dt,.sum-dl dd,h2{color:#000!important}}
+[hidden]{display:none!important}
