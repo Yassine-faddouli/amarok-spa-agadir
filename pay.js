@@ -27,49 +27,44 @@ if (form) {
     $('#s-price').textContent = dh(o.price) + (n > 1 ? ' / pers.' : '');
     $('#s-pers').textContent = n; $('#s-total').textContent = dh(o.price * n);
   }
-  durs.addEventListener('change', e => { opt = +e.target.value; render(); });
-  pers.addEventListener('change', render); render();
+  let cal = null;
+  durs.addEventListener('change', e => { opt = +e.target.value; render(); cal && cal.refresh(); });
+  pers.addEventListener('change', () => { render(); cal && cal.refresh(); }); render();
   try { const pre = JSON.parse(sessionStorage.getItem('amk-prefill') || 'null'); if (pre) {
     const set = (sel, v) => { const el = $(sel); if (el && v) el.value = v; };
     set('#p-name', pre.name); set('#p-tel', pre.tel); set('#p-date', pre.date); set('#p-time', pre.time); set('#p-note', pre.note);
     if (pre.persons) { const n = Math.min(Math.max(parseInt(pre.persons) || 1, 1), 10); if ([...pers.options].some(o => +o.value === n)) { pers.value = String(n); render(); } }
     sessionStorage.removeItem('amk-prefill'); } } catch (e) {}
-  const d = $('#p-date'), t = new Date();
-  d.min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+  if (!gift && window.AmkCal) cal = window.AmkCal($('#p-cal'), { dateInput: $('#p-date'), timeInput: $('#p-time'), getDur: () => item.opts[opt].dur, getPersons: () => +pers.value || 1, onChange: (d, t) => { if (d && t) err(''); } });
+  if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Paiement non finalisé. Votre créneau reste bloqué 20 min : vous pouvez réessayer.'), 900);
 
   const err = m => { $('#p-err').textContent = m || ''; };
   form.addEventListener('submit', async e => {
     e.preventDefault(); err('');
     const v = s => $(s).value.trim();
-    const need = gift ? ['#p-gname', '#p-name', '#p-tel'] : ['#p-name', '#p-tel', '#p-date', '#p-time'];
-    for (const s of need) { const el = $(s); const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad) { el.focus(); return err('Merci de remplir les champs marqués *.'); } }
-    if (v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); return err('Numéro de téléphone invalide.'); }
+    for (const sel of (gift ? ['#p-gname', '#p-name', '#p-tel'] : ['#p-name', '#p-tel'])) { const el = $(sel); const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad) { el.focus(); return err('Merci de remplir les champs marqués *.'); } }
+    if (v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); $('#p-tel').focus(); return err('Numéro de téléphone invalide.'); }
+    if (!gift && (!v('#p-date') || !v('#p-time'))) { cal && cal.flag(); return err('Choisissez un jour puis une heure dans le calendrier.'); }
     const o = item.opts[opt], n = gift ? 1 : +pers.value, link = (links[id + '|' + o.dur] || '').trim();
-    const btn = $('#p-go'); btn.disabled = true; btn.querySelector('span').textContent = 'Enregistrement…';
+    const btn = $('#p-go'), lab = btn.querySelector('span'), lab0 = lab.textContent; btn.disabled = true; lab.textContent = 'Redirection vers le paiement…';
     const payload = { action: 'create', channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: v('#p-tel'),
       date: gift ? '' : v('#p-date'), time: gift ? '' : v('#p-time'), note: v('#p-note'), gift, giftName: gift ? v('#p-gname') : '', giftMsg: gift ? v('#p-gmsg') : '', payLink: link, website: v('#p-website') };
-    let ref = null;
+    let j;
     try {
       const r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'Erreur'); ref = j.ref;
-    } catch (x) {
-      ref = 'AMK-' + Math.random().toString(36).slice(2, 7).toUpperCase(); // offline fallback: still lets the client pay & send details on WhatsApp
-    }
-    const bk = { ref, service: item.name, duration: o.dur, price: o.price, persons: n, total: o.price * n, name: payload.name, tel: payload.tel, date: payload.date, time: payload.time, gift, giftName: payload.giftName, note: payload.note, at: Date.now() };
+      j = await r.json(); if (!r.ok) { btn.disabled = false; lab.textContent = lab0; if (j.code === 'slot' && cal) { cal.refresh(true); cal.flag(); } return err(j.error || 'Erreur, réessayez.'); }
+    } catch (x) { btn.disabled = false; lab.textContent = lab0; return err('Connexion impossible. Vérifiez votre connexion et réessayez.'); }
+    const ref = j.ref;
+    const bk = { ref, service: item.name, duration: o.dur, price: o.price, persons: n, total: o.price * n, name: payload.name, tel: payload.tel, date: payload.date, time: payload.time, gift, giftName: payload.giftName, note: payload.note, at: Date.now(), checkoutUrl: j.checkoutUrl || link || '' };
     store.set('amk-last', bk);
-    // step 2
+    if (j.checkoutUrl) { location.href = j.checkoutUrl; return; }   // Manza hosted card page
+    // fallback (no API key yet): manual payment link
     form.hidden = true; const s2 = $('#step2'); s2.hidden = false;
     document.querySelectorAll('.psteps li').forEach((li, i) => { li.classList.toggle('done', i === 0); li.classList.toggle('on', i === 1); });
     $('#r-ref').textContent = ref; $('#r-amt').textContent = dh(bk.total);
-    if (n > 1) { const qn = $('#r-qty'); qn.hidden = false; qn.textContent = `Pour ${n} personnes : indiquez la quantité « ${n} » sur la page de paiement (prix unitaire ${dh(o.price)}).`; }
     const pay = $('#r-pay');
-    if (link) { pay.href = link; }
-    else {
-      pay.removeAttribute('target');
-      pay.href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(`Bonjour Amarok Spa 👋 Je souhaite payer ma réservation ${ref} (${item.name} – ${o.dur} – ${dh(bk.total)}). Pouvez-vous m'envoyer le lien de paiement ?`);
-      pay.querySelector('span').textContent = 'Recevoir le lien de paiement sur WhatsApp';
-      pay.target = '_blank';
-    }
+    if (link) pay.href = link;
+    else { pay.removeAttribute('href'); pay.classList.add('dis'); pay.querySelector('span').textContent = 'Paiement en ligne bientôt disponible'; $('#r-txt').textContent = 'Le paiement par carte sera activé très prochainement. Notre équipe vous contacte pour finaliser.'; }
     pay.addEventListener('click', () => { setTimeout(() => { $('#r-done').classList.add('pulse'); }, 1200); });
     $('#r-done').href = 'merci.html?ref=' + encodeURIComponent(ref);
     scrollTo({ top: s2.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' });
@@ -82,25 +77,41 @@ if (ty) {
   const q = new URLSearchParams(location.search);
   const local = store.get('amk-last');
   const ref = (q.get('ref') || (local && local.ref) || '').toUpperCase();
-  const show = (b, status) => {
-    $('#m-title').textContent = 'Merci ' + (b.name ? b.name.split(' ')[0] : '') + ' !';
-    const rows = [['Référence', b.ref], ['Soin', b.service + (b.duration ? ' · ' + b.duration : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), (b.time||'').replace(':','h')].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], ['Statut', status || 'Paiement en cours de vérification']];
+  const show = (b, state) => {
+    const first = b.name ? b.name.split(' ')[0] : '';
+    const paid = state === 'payé' || state === 'terminé';
+    $('#m-title').textContent = paid ? 'Merci ' + first + ' !' : (state === 'wait' ? 'Un instant…' : 'Paiement non finalisé');
+    $('#m-h').textContent = paid ? 'Votre réservation est confirmée' : state === 'wait' ? 'Nous vérifions votre paiement' : 'Votre paiement n’a pas encore été reçu';
+    $('#m-p').textContent = paid ? 'Votre paiement a bien été accepté. Présentez simplement votre référence à l’accueil.' : state === 'wait' ? 'Cela prend quelques secondes, ne fermez pas cette page.' : 'Votre créneau est bloqué quelques minutes. Vous pouvez réessayer le paiement ci-dessous.';
+    ty.classList.toggle('paid', paid); ty.classList.toggle('unpaid', !paid && state !== 'wait');
+    const rows = [['Référence', b.ref], ['Soin', b.service + (b.duration ? ' · ' + b.duration : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), (b.time || '').replace(':', 'h')].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], b.card ? ['Payé avec', b.card] : null, ['Statut', paid ? 'Payé ✓' : state === 'wait' ? 'Vérification…' : 'En attente de paiement']].filter(Boolean);
     $('#m-dl').innerHTML = rows.filter(r => r[1]).map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
-    const msg = `Bonjour Amarok Spa 👋\nJe viens de payer ma réservation en ligne.\n• Référence : ${b.ref}\n• Soin : ${b.service}${b.duration ? ' (' + b.duration + ')' : ''}\n` + (b.gift ? `• Bon cadeau pour : ${b.giftName}\n` : `• Date : ${frDate(b.date)}${b.time ? ' à ' + b.time.replace(':','h') : ''}\n`) + `• Personnes : ${b.persons}\n• Montant : ${dh(b.total)}\n• Nom : ${b.name}\nMerci !`;
-    $('#m-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
-    if (b.date && b.time) {
+    $('#m-ics').hidden = !(paid && b.date && b.time);
+    $('#m-print').hidden = !paid;
+    const rt = $('#m-retry'); rt.hidden = paid || state === 'wait' || !(local && local.ref === b.ref && local.checkoutUrl);
+    if (!rt.hidden) $('#m-retry-a').href = local.checkoutUrl;
+    if (paid && b.date && b.time) {
       const st = (b.date + 'T' + b.time).replace(/[-:]/g, '') + '00';
       const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Amarok Spa//FR', 'BEGIN:VEVENT', 'UID:' + b.ref + '@amarokspa', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
-        'DTSTART;TZID=Africa/Casablanca:' + st, 'DURATION:PT' + (/(\d+)\s*h/.test(b.duration) ? b.duration.match(/(\d+)\s*h/)[1] + 'H' : '1H'),
+        'DTSTART;TZID=Africa/Casablanca:' + st, 'DURATION:PT' + (/(\d+)\s*h/.test(b.duration || '') ? b.duration.match(/(\d+)\s*h/)[1] + 'H' : '1H'),
         'SUMMARY:' + b.service + ' – Amarok Spa', 'LOCATION:N°57 Imm. Badr\\, Amsernat\\, Agadir', 'DESCRIPTION:Référence ' + b.ref, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       $('#m-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
-    } else $('#m-ics').hidden = true;
+    }
   };
-  if (local && (!ref || local.ref === ref)) show(local);
-  if (ref) {
-    fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'return', ref }) })
-      .then(r => r.ok ? r.json() : null).then(j => { if (j) show({ ...(local || {}), ...j }, j.status === 'payé' ? 'Paiement confirmé ✓' : null); else if (!local) $('#m-none').hidden = false; })
-      .catch(() => { if (!local) $('#m-none').hidden = false; });
-  } else if (!local) { $('#m-none').hidden = false; $('#m-dl').hidden = true; }
+  $('#m-print').addEventListener('click', () => print());
+  if (!ref) { $('#m-none').hidden = false; $('#m-dl').hidden = true; $('#m-title').textContent = 'Réservation introuvable'; $('#m-h').textContent = ''; $('#m-p').textContent = ''; $('#m-ics').hidden = $('#m-print').hidden = true; }
+  else {
+    if (local && local.ref === ref) show(local, 'wait');
+    let tries = 0;
+    const check = () => fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'return', ref }) })
+      .then(r => r.ok ? r.json() : null).then(j => {
+        if (!j) { if (!local) $('#m-none').hidden = false; return; }
+        const b = { ...(local && local.ref === ref ? local : {}), ...j };
+        if (j.status === 'payé' || j.status === 'terminé') { show(b, 'payé'); if (local && local.ref === ref) store.set('amk-last', { ...local, paid: true }); return; }
+        if (j.status === 'paiement à vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Votre réservation est enregistrée'; $('#m-p').textContent = 'Nous vérifions votre paiement et vous confirmons votre créneau très vite.'; return; }
+        if (++tries < 6) { show(b, 'wait'); setTimeout(check, 2500); } else show(b, 'non');
+      }).catch(() => { if (!local) $('#m-none').hidden = false; });
+    check();
+  }
 }
 }

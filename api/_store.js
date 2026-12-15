@@ -1,21 +1,107 @@
 import { put, get, list } from '@vercel/blob';
-export const STATUSES = ['en attente', 'paiement à vérifier', 'payé', 'annulé', 'terminé'];
+export const STATUSES = ['paiement en cours', 'paiement à vérifier', 'en attente', 'payé', 'terminé', 'annulé'];
 const path = ref => `bookings/${ref}.json`;
-export async function save(b) {
-  await put(path(b.ref), JSON.stringify(b), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
-  return b;
+async function readJSON(p) {
+  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
 }
-export async function load(ref) {
-  const r = await get(path(ref), { access: 'private', useCache: false });
-  if (!r || r.statusCode !== 200) return null;
-  return JSON.parse(await new Response(r.stream).text());
-}
+const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
+export async function save(b) { await write(path(b.ref), b); return b; }
+export const load = ref => readJSON(path(ref));
 export async function all() {
   const out = []; let cursor; let more = true;
   while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); out.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
-  const items = await Promise.all(out.map(async x => {
-    try { const r = await get(x.pathname, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
-  }));
+  const items = await Promise.all(out.map(x => readJSON(x.pathname)));
   return items.filter(Boolean).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
 }
 export const clean = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+
+/* ---------- availability ---------- */
+export const DEFAULT_CFG = { capacity: 3, open: '08:00', close: '23:00', step: 30, leadMin: 60, daysAhead: 60, weeklyClosed: [], closedDays: [], blocked: {} };
+export async function getConfig() { return { ...DEFAULT_CFG, ...(await readJSON('config/availability.json') || {}) }; }
+export async function setConfig(c) { await write('config/availability.json', c); return c; }
+export const HOLD_MIN = 20; // an unpaid card booking holds its slot this long
+export const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
+export const durMin = d => { const s = String(d || '').toLowerCase(); let m = 0; const h = s.match(/(\d+)\s*h/); const mi = s.match(/(\d+)\s*min/); if (h) m += +h[1] * 60; if (mi) m += +mi[1]; return m || 60; };
+// bookings that occupy a slot
+export function occupies(b, now = Date.now()) {
+  if (!b.date || !b.time || b.gift) return false;
+  if (['payé', 'terminé', 'paiement à vérifier'].includes(b.status)) return true;
+  if (b.status === 'paiement en cours') return now - Date.parse(b.createdAt) < HOLD_MIN * 60000;
+  return false;
+}
+// Casablanca "now" as {iso, min}
+export function casaNow() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Casablanca', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return { iso: `${g('year')}-${g('month')}-${g('day')}`, min: (+g('hour') % 24) * 60 + +g('minute') };
+}
+export function addDays(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+export const fmt = m => `${String(m / 60 | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// free start times per day for a treatment of `dur` minutes for `persons` people
+export function freeSlots(cfg, bookings, dur, persons = 1, fromIso, days) {
+  const now = casaNow(), out = {};
+  const busy = bookings.filter(b => occupies(b));
+  for (let i = 0; i < days; i++) {
+    const iso = addDays(fromIso || now.iso, i);
+    if (iso < now.iso) continue;
+    const wd = new Date(iso + 'T12:00:00Z').getUTCDay();
+    if (cfg.weeklyClosed.includes(wd) || cfg.closedDays.includes(iso)) { out[iso] = []; continue; }
+    const blocked = new Set(cfg.blocked[iso] || []);
+    const dayB = busy.filter(b => b.date === iso).map(b => ({ s: toMin(b.time), e: toMin(b.time) + durMin(b.duration), n: b.persons || 1 }));
+    const list = [];
+    for (let m = toMin(cfg.open); m + dur <= toMin(cfg.close); m += cfg.step) {
+      if (iso === now.iso && m < now.min + cfg.leadMin) continue;
+      let blk = false; for (let x = m; x < m + dur; x += cfg.step) if (blocked.has(fmt(x))) { blk = true; break; }
+      if (blk) continue;
+      // peak simultaneous use during [m, m+dur)
+      let peak = 0; for (let x = m; x < m + dur; x += cfg.step) { let u = 0; for (const b of dayB) if (b.s <= x && x < b.e) u += b.n; peak = Math.max(peak, u); }
+      if (peak + persons <= cfg.capacity) list.push(fmt(m));
+    }
+    out[iso] = list;
+  }
+  return out;
+}
+
+/* ---------- Manza ---------- */
+const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
+export const manzaOn = () => !!process.env.MANZA_API_KEY;
+async function mz(method, p, body) {
+  const r = await fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + process.env.MANZA_API_KEY, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch {}
+  if (!r.ok) { const e = new Error('manza ' + r.status + ' ' + t.slice(0, 300)); e.status = r.status; throw e; }
+  return j;
+}
+let ACC = null;
+async function accountId() {
+  if (process.env.MANZA_ACCOUNT_ID) return process.env.MANZA_ACCOUNT_ID;
+  if (ACC) return ACC;
+  const j = await mz('GET', 'api/accounts');
+  const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
+  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
+  if (!a) throw new Error('manza: no account');
+  ACC = a.id; return ACC;
+}
+export async function createCheckout(b, origin) {
+  const s = await mz('POST', 'api/checkout_sessions', {
+    account_id: await accountId(), amount: Number(b.total).toFixed(2),
+    success_url: `${origin}/merci?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}/payer?s=${encodeURIComponent(b.serviceId)}&annule=${b.ref}`,
+    description: `${b.service} – ${b.duration} – ${b.persons} pers. – réf. ${b.ref}`.slice(0, 250),
+    customer_name: b.name, metadata: { ref: b.ref, date: b.date, time: b.time }
+  });
+  return { id: s.id, url: s.url };
+}
+export async function checkoutPaid(id) {
+  const s = await mz('GET', 'api/checkout_sessions/' + encodeURIComponent(id));
+  const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /succe|paid|complete|clear|settl/i.test(s.transaction.status || ''));
+  return { paid, status: s.status, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
+}
+// refresh an unpaid card booking against Manza
+export async function refreshPaid(bk) {
+  if (!bk || !bk.sessionId || !manzaOn() || bk.status !== 'paiement en cours') return false;
+  try {
+    const r = await checkoutPaid(bk.sessionId);
+    if (r.paid) { bk.status = 'payé'; bk.paidAt = new Date().toISOString(); bk.card = r.card; bk.history.push({ at: bk.paidAt, status: 'payé', by: 'Manza' }); await save(bk); return true; }
+  } catch (e) { console.error(e); }
+  return false;
+}

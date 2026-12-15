@@ -644,7 +644,7 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 @media (max-width:640px){.sum-in{padding:24px 20px}.psteps li{font-size:10.5px;padding:6px 12px 6px 6px}.psteps li b{width:22px;height:22px}.pay{padding:50px 0 100px}}
 
 /* ===== two booking choices ===== */
-.qb form{grid-template-columns:1.4fr 1.1fr .6fr auto}
+.qb form{grid-template-columns:1.6fr .7fr auto}
 .qb .q.qb-go{border:0;padding:0;display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:270px}
 .qb .qb-go .btn{padding:13px 20px;font-size:10.5px;width:100%}
 .qb .qb-go .btn svg{width:15px;height:15px}
@@ -656,8 +656,7 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 @media (max-width:900px){
   .qb .q.qb-go{grid-column:1/-1;margin-top:8px;min-width:0}
   .qb .q:nth-child(3){border-bottom:0}
-  .qb .q:nth-child(2){grid-column:1/-1;border-bottom:1px solid var(--line)}
-  .qb .q:nth-child(3){border-top:0}
+  .qb .q:nth-child(2){grid-column:1/-1;border-top:0}
 }
 
 /* day / month fields */
@@ -669,3 +668,33 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 .dm.err input,.dm.bad input{border-color:#d96e5e!important}
 .qb .dm input.dm-d,.qb .dm input.dm-m{width:40px!important;padding:4px 0!important;font-size:18px;border-bottom:1px solid var(--line2)!important}
 .qb .dm .dm-l{font-size:12.5px}
+
+/* ===== availability calendar ===== */
+.cal{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:10px;border:1px solid var(--line);border-radius:20px;padding:18px;background:rgba(255,255,255,.02);transition:border-color .3s}
+.cal.err{border-color:#d96e5e}
+.cal.busy{opacity:.6;pointer-events:none}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-h b{font-family:var(--head);font-weight:400;font-size:20px;color:var(--tx)}
+.cal-h button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line2);background:none;color:var(--gold2);font-size:20px;line-height:1;cursor:pointer}
+.cal-h button:disabled{opacity:.25;cursor:default}
+.cal-w,.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-w span{font-size:11px;letter-spacing:.12em;color:var(--tx3);padding:4px 0}
+.cal-g button{aspect-ratio:1;border-radius:12px;border:1px solid transparent;background:none;color:var(--tx3);font:inherit;font-size:15px;opacity:.35;cursor:default;font-variant-numeric:tabular-nums}
+.cal-g button.full{text-decoration:line-through}
+.cal-g button.ok{opacity:1;color:var(--tx);border-color:var(--line);cursor:pointer;background:rgba(198,162,100,.05)}
+.cal-g button.ok:hover{border-color:var(--gold)}
+.cal-g button.on{background:var(--gg);color:var(--ink);border-color:transparent;font-weight:600}
+.cal-e{grid-column:1/-1;color:var(--tx3);font-size:14px;padding:20px 0}
+.cal-s{border-left:1px solid var(--line);padding-left:18px}
+.cal-sl{font-size:13px;color:var(--gold2);letter-spacing:.04em;margin:8px 0 14px}
+.cal-c{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;max-height:290px;overflow:auto;padding-right:4px}
+.cal-c button{padding:10px 0;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--tx);font:inherit;font-size:14px;cursor:pointer;font-variant-numeric:tabular-nums}
+.cal-c button:hover{border-color:var(--gold)}
+.cal-c button.on{background:var(--gg);color:var(--ink);border-color:transparent;font-weight:600}
+.f-pers select{max-width:160px}
+@media (max-width:1100px){.cal{grid-template-columns:1fr}.cal-s{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
+@media (max-width:640px){.cal{padding:14px}.cal-g button{font-size:14px;border-radius:10px}.f-pers select{max-width:none}}
+.btn.dis{opacity:.45;pointer-events:none}
+.ty.unpaid .ty-check svg{stroke:#e89a8c}
+.ty.unpaid .ty-check path{display:none}
+@media print{header.site,footer,.phead,.mbar,.wa-float,.totop,.btns,.fine,#m-retry{display:none!important}body{background:#fff;color:#000}.formcard{border:0!important;background:none!important}.sum-dl dt,.sum-dl dd,h2{color:#000!important}}
