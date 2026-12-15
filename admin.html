@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réservations – Amarok Spa (admin)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="favicon.ico" sizes="any"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{padding:0}
+.ad-top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ad-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;max-width:1360px}
+.ad-top img{height:38px}
+.ad-top .r{display:flex;gap:10px;align-items:center}
+.ad-wrap{max-width:1360px;margin:0 auto;padding:30px 32px 80px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.kpi{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card)}
+.kpi span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.kpi b{display:block;font-family:var(--head);font-weight:400;font-size:32px;color:var(--tx);margin-top:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.bar .filters{margin:0;justify-content:flex-start}
+.bar input{flex:1;min-width:200px;font:inherit;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--tx);outline:none}
+.list{display:grid;gap:12px}
+.bk{display:grid;grid-template-columns:120px 1.3fr 1.2fr 1fr 150px;gap:16px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 20px;background:var(--card)}
+.bk .ref{font-family:var(--head);color:var(--gold2);font-size:17px}
+.bk .ref small{display:block;font-family:var(--body);font-size:11.5px;color:var(--tx3)}
+.bk b{color:var(--tx);font-weight:500}
+.bk small{color:var(--tx3);font-size:12.5px;display:block;line-height:1.5}
+.bk .who a{color:var(--gold2)}
+.bk select{font:inherit;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);width:100%;color-scheme:dark}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-top:6px}
+.st-en-attente{background:rgba(255,255,255,.08);color:var(--tx2)}
+.st-paiement-à-vérifier{background:rgba(226,170,80,.16);color:#f1c27d}
+.st-payé{background:rgba(111,191,115,.16);color:#8fd493}
+.st-annulé{background:rgba(217,110,94,.16);color:#e89a8c}
+.st-terminé{background:rgba(198,162,100,.14);color:var(--gold2)}
+.empty{text-align:center;padding:60px 20px;color:var(--tx3);border:1px dashed var(--line2);border-radius:18px}
+.login{max-width:420px;margin:12vh auto;padding:0 20px}
+.note-in{width:100%;margin-top:8px;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx2)}
+@media (max-width:1000px){.bk{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.bk{grid-template-columns:1fr}.ad-wrap{padding:20px 16px 80px}.kpi b{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <form class="formcard" id="lf"><img src="img/logo-gold.png" alt="AMAROK" style="height:44px;margin-bottom:22px">
+    <h2>Réservations</h2><p>Espace privé. Entrez votre mot de passe.</p>
+    <div class="f"><label for="k">Mot de passe</label><input id="k" type="password" autocomplete="current-password" required></div>
+    <p class="ferr" id="le"></p><button class="btn btn-t" type="submit">Se connecter</button></form>
+</div>
+<div id="app" hidden>
+  <header class="ad-top"><div class="wrap"><img src="img/logo-gold.png" alt="AMAROK"><div class="r">
+    <button class="btn btn-o btn-sm" id="rf">Actualiser</button><button class="btn btn-o btn-sm" id="csv">Export CSV</button><button class="btn btn-o btn-sm" id="out">Déconnexion</button></div></div></header>
+  <main class="ad-wrap">
+    <div class="kpis"><div class="kpi"><span>Réservations</span><b id="k1">0</b></div><div class="kpi"><span>À vérifier</span><b id="k2">0</b></div><div class="kpi"><span>Payées</span><b id="k3">0</b></div><div class="kpi"><span>Encaissé</span><b id="k4">0 Dh</b></div></div>
+    <div class="bar"><div class="filters" id="flt"></div><input id="q" type="search" placeholder="Rechercher un nom, un téléphone, une référence…"></div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dh=n=>(n||n===0)?Number(n).toLocaleString('fr-FR')+' Dh':'—';
+const cls=s=>'st st-'+String(s).replace(/\s+/g,'-');
+let KEY='',DATA=[],STATUSES=[],F='tous';
+try{KEY=sessionStorage.getItem('amk-admin')||''}catch(e){}
+async function api(method,body){const r=await fetch('/api/admin',{method,headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401)throw new Error('auth');if(!r.ok)throw new Error('server');return r.json();}
+async function load(){try{const j=await api('GET');DATA=j.bookings;STATUSES=j.statuses;$('#login').hidden=true;$('#app').hidden=false;render();}catch(e){$('#login').hidden=false;$('#app').hidden=true;if(e.message==='auth'&&KEY)$('#le').textContent='Mot de passe incorrect.';else if(e.message!=='auth')$('#le').textContent='Erreur serveur, réessayez.';}}
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const fl=['tous',...STATUSES];
+  $('#flt').innerHTML=fl.map(s=>`<button data-f="${esc(s)}" class="${s===F?'on':''}">${esc(s)} <span>${s==='tous'?DATA.length:DATA.filter(b=>b.status===s).length}</span></button>`).join('');
+  $('#k1').textContent=DATA.length;$('#k2').textContent=DATA.filter(b=>b.status==='paiement à vérifier').length;
+  const paid=DATA.filter(b=>b.status==='payé'||b.status==='terminé');$('#k3').textContent=paid.length;$('#k4').textContent=dh(paid.reduce((a,b)=>a+(b.total||0),0));
+  const rows=DATA.filter(b=>(F==='tous'||b.status===F)&&(!q||[b.ref,b.name,b.tel,b.service,b.giftName].join(' ').toLowerCase().includes(q)));
+  if(!rows.length){$('#list').innerHTML='<div class="empty">Aucune réservation pour le moment.</div>';return;}
+  $('#list').innerHTML=rows.map(b=>{
+    const tel=String(b.tel||'').replace(/[^\d+]/g,'');const wa=tel.replace(/^\+/,'').replace(/^0/,'212');
+    const when=b.gift?('🎁 Bon cadeau pour '+esc(b.giftName)):(esc(b.date?new Date(b.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'—')+(b.time?' · '+esc(b.time):''));
+    return `<div class="bk"><div class="ref">${esc(b.ref)}<small>${new Date(b.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>
+    <div class="who"><b>${esc(b.name)}</b><small><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp ${esc(b.tel)}</a></small>${b.note?`<small>“${esc(b.note)}”</small>`:''}</div>
+    <div><b>${esc(b.service)}</b><small>${esc(b.duration||'')} · ${esc(b.persons)} pers.</small><small>${when}</small></div>
+    <div><b>${dh(b.total)}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span></div>
+    <div><select data-ref="${esc(b.ref)}">${STATUSES.map(s=>`<option ${s===b.status?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    <input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" value="${esc(b.adminNote||'')}"></div></div>`}).join('');
+}
+$('#lf').addEventListener('submit',e=>{e.preventDefault();KEY=$('#k').value.trim();try{sessionStorage.setItem('amk-admin',KEY)}catch(x){}load();});
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F=b.dataset.f;render();}});
+$('#q').addEventListener('input',render);
+$('#list').addEventListener('change',async e=>{const s=e.target.closest('select[data-ref]'),n=e.target.closest('input[data-note]');try{if(s){const j=await api('POST',{ref:s.dataset.ref,status:s.value});Object.assign(DATA.find(b=>b.ref===s.dataset.ref),j.booking);render();}if(n){await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;}}catch(x){alert('Erreur, réessayez.');}});
+$('#rf').onclick=load;
+$('#out').onclick=()=>{try{sessionStorage.removeItem('amk-admin')}catch(e){}KEY='';location.reload();};
+$('#csv').onclick=()=>{const cols=['ref','createdAt','status','name','tel','service','duration','persons','price','total','date','time','gift','giftName','note','adminNote'];
+  const csv=[cols.join(';'),...DATA.map(b=>cols.map(c=>'"'+String(b[c]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='reservations-amarok.csv';a.click();};
+if(KEY)load();
+}
+</script>
+</body>
+</html>

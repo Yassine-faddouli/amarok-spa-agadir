@@ -588,3 +588,56 @@ nav.menu .sub a,.mnav a.s{min-height:44px;display:flex;align-items:center}
 nav.menu .car{width:12px;height:12px;opacity:.7}
 .mnav .grp>button svg{width:16px;height:16px}
 .clist .ic,.addr .ic{flex:none}
+
+/* ===== payment flow ===== */
+.btn-pay{width:100%;margin-top:14px;padding:13px 18px;font-size:11px}
+.btn-pay svg{width:16px;height:16px}
+.btn-xl{width:100%;padding:20px;font-size:13px}
+.pay-head{min-height:420px}
+.pay-head .wrap{padding-bottom:60px}
+.psteps{list-style:none;display:flex;justify-content:center;gap:10px;margin-top:30px;flex-wrap:wrap}
+.psteps li{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:8px 16px 8px 8px;border:1px solid rgba(198,162,100,.18);border-radius:999px;background:rgba(15,12,10,.4)}
+.psteps li b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line2);font-weight:500;color:var(--tx2);font-size:12px}
+.psteps li.on{color:var(--tx);border-color:var(--gold)}.psteps li.on b{background:var(--gg);color:var(--ink);border-color:transparent}
+.psteps li.done{color:var(--gold2)}.psteps li.done b{background:rgba(198,162,100,.2);color:var(--gold2)}
+.pay{padding:70px 0 120px}
+.pay-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:40px;align-items:start}
+.sum{position:sticky;top:110px}
+.sum-in{border:1px solid var(--line);border-radius:28px;padding:34px;background:linear-gradient(180deg,rgba(198,162,100,.06),rgba(255,255,255,.015))}
+.sum-top{display:flex;gap:16px;align-items:flex-start;margin:18px 0 24px}
+.sum-top h2{font-size:28px}.sum-top p{font-size:14.5px;margin-top:6px}
+.sum-dl{border-top:1px solid var(--line);margin-top:6px}
+.sum-dl>div{display:flex;justify-content:space-between;gap:16px;padding:13px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum-dl dt{color:var(--tx3)}.sum-dl dd{color:var(--tx);text-align:right}
+.sum-dl .tot dt{color:var(--gold2);font-size:11px;letter-spacing:.2em;text-transform:uppercase;align-self:center}
+.sum-dl .tot dd{font-family:var(--head);font-size:30px;color:var(--gold2)}
+.trust{list-style:none;margin-top:22px;display:grid;gap:10px}
+.trust li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--tx2)}
+.trust svg{width:16px;height:16px;color:var(--gold2);flex:none}
+.sum-help{margin-top:20px;font-size:13.5px;color:var(--tx3)}.sum-help a{color:var(--gold2)}
+.seg label span{white-space:nowrap}
+.gift-only{display:none}.is-gift .gift-only{display:block}.is-gift .gift-off{display:none}
+label .gift-only{display:none}.is-gift label .gift-only{display:inline}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;opacity:0}
+.ferr{color:#e89a8c;font-size:14px;min-height:1px;margin:4px 0 0}
+.fine{font-size:12.5px;color:var(--tx3);margin-top:16px;line-height:1.6;text-align:center}
+.paystep{text-align:center}
+.paystep h2{margin:14px 0 20px}
+.refbox{display:inline-flex;flex-direction:column;gap:4px;padding:16px 28px;border:1px dashed var(--line2);border-radius:16px;margin-bottom:20px}
+.refbox span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--tx3)}
+.refbox b{font-family:var(--head);font-weight:400;font-size:30px;color:var(--gold2);letter-spacing:.06em}
+.paystep #r-txt{margin-bottom:22px}
+.paystep #r-txt b{color:var(--gold2)}
+.qty-note{font-size:14px;color:var(--gold2);background:rgba(198,162,100,.08);border-radius:12px;padding:12px 16px;margin:-8px 0 18px}
+.paystep .btn-o{width:100%;margin-top:12px}
+.btn.pulse{animation:btnpulse 1.6s ease-in-out 3}
+@keyframes btnpulse{50%{box-shadow:0 0 0 8px rgba(198,162,100,.18);border-color:var(--gold)}}
+.ty{text-align:center}
+.ty h2{margin:10px 0 12px}
+.ty .sum-dl{text-align:left;margin:26px 0 6px}
+.ty-check{width:84px;height:84px;margin:0 auto 10px}
+.ty-check svg{width:100%;height:100%;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ty-check circle{stroke-dasharray:160;stroke-dashoffset:160;animation:draw 1s var(--ease) .2s forwards}
+.ty-check path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw .6s var(--ease) 1s forwards}
+@media (max-width:900px){.pay-grid{grid-template-columns:1fr}.sum{position:static}}
+@media (max-width:640px){.sum-in{padding:24px 20px}.psteps li{font-size:10.5px;padding:6px 12px 6px 6px}.psteps li b{width:22px;height:22px}.pay{padding:50px 0 100px}}
