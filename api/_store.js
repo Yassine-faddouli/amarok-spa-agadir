@@ -64,9 +64,25 @@ export function freeSlots(cfg, bookings, dur, persons = 1, fromIso, days) {
 
 /* ---------- Manza ---------- */
 const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
-export const manzaOn = () => !!process.env.MANZA_API_KEY;
+// key: Vercel env var, else the one saved from the dashboard (private blob, never sent back)
+let KEY = null, KEY_AT = 0;
+export async function manzaKey(fresh) {
+  if (process.env.MANZA_API_KEY) return process.env.MANZA_API_KEY;
+  if (!fresh && KEY_AT && Date.now() - KEY_AT < 60000) return KEY;
+  const c = await readJSON('secret/manza.json'); KEY = c && c.key || null; KEY_AT = Date.now(); return KEY;
+}
+export async function setManzaKey(key) { await write('secret/manza.json', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
+export const manzaFromEnv = () => !!process.env.MANZA_API_KEY;
+export const manzaOn = async () => !!(await manzaKey());
+export async function testManzaKey(key) {
+  const r = await fetch(MZ() + '/api/accounts', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
+  if (!r.ok) return { ok: false, status: r.status };
+  const j = await r.json().catch(() => ({})); const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
+  return { ok: true, accounts: arr.length };
+}
 async function mz(method, p, body) {
-  const r = await fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + process.env.MANZA_API_KEY, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const key = await manzaKey();
+  const r = await fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch {}
   if (!r.ok) { const e = new Error('manza ' + r.status + ' ' + t.slice(0, 300)); e.status = r.status; throw e; }
   return j;
@@ -98,7 +114,7 @@ export async function checkoutPaid(id) {
 }
 // refresh an unpaid card booking against Manza
 export async function refreshPaid(bk) {
-  if (!bk || !bk.sessionId || !manzaOn() || bk.status !== 'paiement en cours') return false;
+  if (!bk || !bk.sessionId || bk.status !== 'paiement en cours' || !(await manzaOn())) return false;
   try {
     const r = await checkoutPaid(bk.sessionId);
     if (r.paid) { bk.status = 'payé'; bk.paidAt = new Date().toISOString(); bk.card = r.card; bk.history.push({ at: bk.paidAt, status: 'payé', by: 'Manza' }); await save(bk); return true; }

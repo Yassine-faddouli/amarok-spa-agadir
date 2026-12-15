@@ -30,7 +30,7 @@ export default async function handler(req, res) {
         if (!free.includes(booking.time)) return res.status(409).json({ error: 'Ce créneau vient d’être pris. Choisissez une autre heure.', code: 'slot' });
       }
       await save(booking);
-      if (channel === 'carte' && manzaOn() && booking.total) {
+      if (channel === 'carte' && booking.total && await manzaOn()) {
         const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
         try {
           const s = await createCheckout(booking, origin);
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
       const bk = await load(clean(b.ref, 20).toUpperCase());
       if (!bk) return res.status(404).json({ error: 'not found' });
       if (bk.sessionId) await refreshPaid(bk);
-      else if (bk.status === 'paiement en cours' && !manzaOn()) { // manual-link fallback
+      else if (bk.status === 'paiement en cours' && !(await manzaOn())) { // manual-link fallback
         bk.status = 'paiement à vérifier'; bk.returnedAt = new Date().toISOString(); bk.history.push({ at: bk.returnedAt, status: bk.status, by: 'client' }); await save(bk);
       }
       return res.status(200).json(pub(bk));

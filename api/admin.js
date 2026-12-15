@@ -1,4 +1,4 @@
-import { all, load, save, STATUSES, clean, getConfig, setConfig, refreshPaid, manzaOn, DEFAULT_CFG } from './_store.js';
+import { all, load, save, STATUSES, clean, getConfig, setConfig, refreshPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
 import { timingSafeEqual } from 'node:crypto';
 const ok = k => { const a = Buffer.from(String(k || '')), b = Buffer.from(process.env.ADMIN_KEY || '#none#'); return a.length === b.length && timingSafeEqual(a, b); };
 const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null, hm = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
@@ -11,10 +11,20 @@ export default async function handler(req, res) {
       // re-check recent unpaid card bookings with Manza
       const recent = bookings.filter(b => b.status === 'paiement en cours' && b.sessionId && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3);
       await Promise.all(recent.map(refreshPaid));
-      return res.status(200).json({ bookings, statuses: STATUSES, config: await getConfig(), manza: manzaOn() });
+      const k = await manzaKey();
+      return res.status(200).json({ bookings, statuses: STATUSES, config: await getConfig(), manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: k.startsWith('sk_live'), env: manzaFromEnv() } : null });
     }
     if (req.method === 'POST') {
       const body = req.body || {};
+      if (body.manzaKey !== undefined) {
+        const key = clean(body.manzaKey, 300);
+        if (!key) { await setManzaKey(null); return res.status(200).json({ manza: await manzaOn() }); }
+        if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) return res.status(400).json({ error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' });
+        const t = await testManzaKey(key);
+        if (!t.ok) return res.status(400).json({ error: t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.' });
+        await setManzaKey(key);
+        return res.status(200).json({ manza: true, manzaInfo: { end: key.slice(-4), live: key.startsWith('sk_live'), env: false } });
+      }
       if (body.config) {
         const c = body.config, cur = await getConfig();
         const next = {
