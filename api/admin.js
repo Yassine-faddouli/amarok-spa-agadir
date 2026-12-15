@@ -17,8 +17,11 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = req.body || {};
       if (body.manzaKey !== undefined) {
+        // one-time connection: once a key is saved it is locked; only the owner key (Vercel env OWNER_KEY) can change it
+        const owner = process.env.OWNER_KEY && req.headers['x-owner-key'] === process.env.OWNER_KEY;
+        if ((await manzaOn()) && !owner) return res.status(409).json({ error: 'Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.' });
         const key = clean(body.manzaKey, 300);
-        if (!key) { await setManzaKey(null); return res.status(200).json({ manza: await manzaOn() }); }
+        if (!key) { if (owner) await setManzaKey(null); return res.status(200).json({ manza: await manzaOn() }); }
         if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) return res.status(400).json({ error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' });
         const t = await testManzaKey(key);
         if (!t.ok) return res.status(400).json({ error: t.status === 401 || t.status === 403 ? 'Manza refuse cette clé : vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.' });
