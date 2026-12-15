@@ -577,3 +577,14 @@ nav.menu .sub a,.mnav a.s{min-height:44px;display:flex;align-items:center}
 .pgrid.two{grid-template-columns:repeat(2,1fr)}
 @media (max-width:1100px){.steps.s4{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.steps.s4,.pgrid.two{grid-template-columns:1fr}.totop{display:none}}
+/* stars + icons */
+.stars{display:inline-flex;gap:3px;color:var(--gold2);vertical-align:middle}
+.stars svg{width:14px;height:14px}
+.rv .stars svg{width:13px;height:13px}
+.score .stars svg{width:16px;height:16px}
+.ic svg{width:21px;height:21px;stroke-width:1.5}
+.dur svg{width:14px;height:14px}
+.btn svg{stroke-width:1.8}
+nav.menu .car{width:12px;height:12px;opacity:.7}
+.mnav .grp>button svg{width:16px;height:16px}
+.clist .ic,.addr .ic{flex:none}
