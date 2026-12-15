@@ -35,6 +35,7 @@ body{padding:0}
 .st-payé{background:rgba(111,191,115,.16);color:#8fd493}
 .st-annulé{background:rgba(217,110,94,.16);color:#e89a8c}
 .st-terminé{background:rgba(198,162,100,.14);color:var(--gold2)}
+.st.ch{background:transparent;border:1px solid var(--line2);color:var(--tx3)}
 .empty{text-align:center;padding:60px 20px;color:var(--tx3);border:1px dashed var(--line2);border-radius:18px}
 .login{max-width:420px;margin:12vh auto;padding:0 20px}
 .note-in{width:100%;margin-top:8px;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx2)}
@@ -81,8 +82,8 @@ function render(){
     const when=b.gift?('🎁 Bon cadeau pour '+esc(b.giftName)):(esc(b.date?new Date(b.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'—')+(b.time?' · '+esc(b.time):''));
     return `<div class="bk"><div class="ref">${esc(b.ref)}<small>${new Date(b.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}</small></div>
     <div class="who"><b>${esc(b.name)}</b><small><a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">WhatsApp ${esc(b.tel)}</a></small>${b.note?`<small>“${esc(b.note)}”</small>`:''}</div>
-    <div><b>${esc(b.service)}</b><small>${esc(b.duration||'')} · ${esc(b.persons)} pers.</small><small>${when}</small></div>
-    <div><b>${dh(b.total)}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span></div>
+    <div><b>${esc(b.service)}</b><small>${[b.duration,b.persons+' pers.',b.title].filter(Boolean).map(esc).join(' · ')}</small><small>${when}</small></div>
+    <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span> <span class="st ch">${b.channel==='whatsapp'?'WhatsApp':'Carte'}</span></div>
     <div><select data-ref="${esc(b.ref)}">${STATUSES.map(s=>`<option ${s===b.status?'selected':''}>${esc(s)}</option>`).join('')}</select>
     <input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" value="${esc(b.adminNote||'')}"></div></div>`}).join('');
 }
@@ -92,7 +93,7 @@ $('#q').addEventListener('input',render);
 $('#list').addEventListener('change',async e=>{const s=e.target.closest('select[data-ref]'),n=e.target.closest('input[data-note]');try{if(s){const j=await api('POST',{ref:s.dataset.ref,status:s.value});Object.assign(DATA.find(b=>b.ref===s.dataset.ref),j.booking);render();}if(n){await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;}}catch(x){alert('Erreur, réessayez.');}});
 $('#rf').onclick=load;
 $('#out').onclick=()=>{try{sessionStorage.removeItem('amk-admin')}catch(e){}KEY='';location.reload();};
-$('#csv').onclick=()=>{const cols=['ref','createdAt','status','name','tel','service','duration','persons','price','total','date','time','gift','giftName','note','adminNote'];
+$('#csv').onclick=()=>{const cols=['ref','createdAt','status','channel','title','name','tel','service','duration','persons','price','total','date','time','gift','giftName','note','adminNote'];
   const csv=[cols.join(';'),...DATA.map(b=>cols.map(c=>'"'+String(b[c]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='reservations-amarok.csv';a.click();};
 if(KEY)load();

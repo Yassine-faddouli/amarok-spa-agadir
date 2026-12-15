@@ -29,6 +29,11 @@ if (form) {
   }
   durs.addEventListener('change', e => { opt = +e.target.value; render(); });
   pers.addEventListener('change', render); render();
+  try { const pre = JSON.parse(sessionStorage.getItem('amk-prefill') || 'null'); if (pre) {
+    const set = (sel, v) => { const el = $(sel); if (el && v) el.value = v; };
+    set('#p-name', pre.name); set('#p-tel', pre.tel); set('#p-date', pre.date); set('#p-time', pre.time); set('#p-note', pre.note);
+    if (pre.persons) { const n = Math.min(Math.max(parseInt(pre.persons) || 1, 1), 10); if ([...pers.options].some(o => +o.value === n)) { pers.value = String(n); render(); } }
+    sessionStorage.removeItem('amk-prefill'); } } catch (e) {}
   const d = $('#p-date'), t = new Date();
   d.min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 
@@ -41,7 +46,7 @@ if (form) {
     if (v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); return err('Numéro de téléphone invalide.'); }
     const o = item.opts[opt], n = gift ? 1 : +pers.value, link = (links[id + '|' + o.dur] || '').trim();
     const btn = $('#p-go'); btn.disabled = true; btn.querySelector('span').textContent = 'Enregistrement…';
-    const payload = { action: 'create', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: v('#p-tel'),
+    const payload = { action: 'create', channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: v('#p-tel'),
       date: gift ? '' : v('#p-date'), time: gift ? '' : v('#p-time'), note: v('#p-note'), gift, giftName: gift ? v('#p-gname') : '', giftMsg: gift ? v('#p-gmsg') : '', payLink: link, website: v('#p-website') };
     let ref = null;
     try {
@@ -79,9 +84,9 @@ if (ty) {
   const ref = (q.get('ref') || (local && local.ref) || '').toUpperCase();
   const show = (b, status) => {
     $('#m-title').textContent = 'Merci ' + (b.name ? b.name.split(' ')[0] : '') + ' !';
-    const rows = [['Référence', b.ref], ['Soin', b.service + (b.duration ? ' · ' + b.duration : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), b.time].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], ['Statut', status || 'Paiement en cours de vérification']];
+    const rows = [['Référence', b.ref], ['Soin', b.service + (b.duration ? ' · ' + b.duration : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), (b.time||'').replace(':','h')].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], ['Statut', status || 'Paiement en cours de vérification']];
     $('#m-dl').innerHTML = rows.filter(r => r[1]).map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
-    const msg = `Bonjour Amarok Spa 👋\nJe viens de payer ma réservation en ligne.\n• Référence : ${b.ref}\n• Soin : ${b.service}${b.duration ? ' (' + b.duration + ')' : ''}\n` + (b.gift ? `• Bon cadeau pour : ${b.giftName}\n` : `• Date : ${frDate(b.date)}${b.time ? ' à ' + b.time : ''}\n`) + `• Personnes : ${b.persons}\n• Montant : ${dh(b.total)}\n• Nom : ${b.name}\nMerci !`;
+    const msg = `Bonjour Amarok Spa 👋\nJe viens de payer ma réservation en ligne.\n• Référence : ${b.ref}\n• Soin : ${b.service}${b.duration ? ' (' + b.duration + ')' : ''}\n` + (b.gift ? `• Bon cadeau pour : ${b.giftName}\n` : `• Date : ${frDate(b.date)}${b.time ? ' à ' + b.time.replace(':','h') : ''}\n`) + `• Personnes : ${b.persons}\n• Montant : ${dh(b.total)}\n• Nom : ${b.name}\nMerci !`;
     $('#m-wa').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent(msg);
     if (b.date && b.time) {
       const st = (b.date + 'T' + b.time).replace(/[-:]/g, '') + '00';

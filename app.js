@@ -27,14 +27,50 @@ function status(){const {m}=casa(),open=m>=OPEN&&m<CLOSE;$$('.dot').forEach(d=>d
 status();setInterval(status,60000);
 const H=$('#hours');if(H){const {d}=casa();const N=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];H.innerHTML=[1,2,3,4,5,6,0].map(i=>`<span class="${i===d?'today':''}">${N[i]}</span><span class="${i===d?'today':''}">08h – 23h</span>`).join('');}
 
+// date & time pickers (no year, 24h slots)
+(function(){const t=new Date();
+  document.querySelectorAll('input[type=date]').forEach(inp=>{const sel=document.createElement('select');sel.id=inp.id;if(inp.hasAttribute('data-req'))sel.setAttribute('data-req','');
+    sel.innerHTML='<option value="">Choisir une date</option>';
+    for(let i=0;i<90;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i);let lb=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'});lb=lb.charAt(0).toUpperCase()+lb.slice(1);
+      if(i===0)lb='Aujourd’hui · '+lb;else if(i===1)lb='Demain · '+lb;sel.add(new Option(lb,isoD(d)));}
+    const pv=new URLSearchParams(location.search).get('d');sel.value=inp.value||pv||'';inp.replaceWith(sel);});
+  document.querySelectorAll('input[type=time]').forEach(inp=>{const sel=document.createElement('select');sel.id=inp.id;if(inp.hasAttribute('data-req'))sel.setAttribute('data-req','');
+    for(let m=8*60;m<=22*60;m+=30){const v=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;sel.add(new Option(v.replace(':','h'),v));}
+    sel.value=inp.value&&[...sel.options].some(o=>o.value===inp.value)?inp.value:'11:00';inp.replaceWith(sel);});
+  const n=new URLSearchParams(location.search).get('n'),nb=document.getElementById('r-nb');if(n&&nb)nb.value=n;
+  function isoD(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+})();
 // forms → WhatsApp
 function send(msg,form){const url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();const fb=$('.fb',form);if(fb){$('a',fb).href=url;fb.style.display='block';}window.__toast&&window.__toast('Votre message WhatsApp est prêt : il ne reste qu’à l’envoyer.');}
 function need(form){let ok=true;$$('[data-req]',form).forEach(i=>{const bad=!i.value.trim();i.classList.toggle('err',bad);if(bad&&ok){i.focus();ok=false;}});return ok;}
-const fr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-const rf=$('#resa');if(rf){const dt=$('#r-date');const t=new Date();dt.min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-  const q=new URLSearchParams(location.search).get('soin');if(q){const s=$('#r-soin');[...s.options].forEach(o=>{if(o.text.startsWith(q))s.value=o.value});}
-  rf.addEventListener('submit',e=>{e.preventDefault();if(!need(rf))return;const v=id=>$(id).value.trim();const tit=($('input[name=tit]:checked',rf)||{}).value||'';
-  const msg=`Bonjour Amarok Spa 👋\nDemande de réservation :\n• Titulaire : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${v('#r-tel')}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time')}\n• Je voudrais : ${$('#r-soin').value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;send(msg,rf);});}
+const fr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+// booking helpers: save first (dashboard), then WhatsApp or card
+const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+async function saveBooking(p){try{const c=new AbortController();const tm=setTimeout(()=>c.abort(),3500);
+  const r=await fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',...p}),signal:c.signal});clearTimeout(tm);
+  const j=await r.json();if(r.ok&&j.ref)return j.ref;}catch(e){}return 'AMK-'+Math.random().toString(36).slice(2,7).toUpperCase();}
+function openWA(msg,form){const url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);const fb=form&&$('.fb',form);if(fb){$('a',fb).href=url;fb.style.display='block';}
+  if(matchMedia('(pointer:coarse)').matches){location.href=url;return;}send(msg,form);}
+const slugOf=sel=>{const o=sel&&sel.selectedOptions[0];return o?o.dataset.s||'':'';};
+const canPay=sel=>{const s=slugOf(sel);return !!(window.CATALOG&&window.CATALOG[s]);};
+function toPay(sel,pre){try{sessionStorage.setItem('amk-prefill',JSON.stringify(pre))}catch(e){}location.href='payer.html?s='+encodeURIComponent(slugOf(sel));}
+function busy(btn,on,txt){if(!btn)return;btn.disabled=on;if(on){btn.dataset.t=btn.innerHTML;btn.innerHTML=txt;}else if(btn.dataset.t)btn.innerHTML=btn.dataset.t;}
+
+const rf=$('#resa');if(rf){
+  const P=new URLSearchParams(location.search),q=P.get('soin'),qs0=P.get('s');{const s=$('#r-soin');let hit=qs0&&[...s.options].find(o=>o.dataset.s===qs0);if(!hit&&q)hit=[...s.options].find(o=>o.text===q)||[...s.options].find(o=>o.text.startsWith(q));if(hit)s.value=hit.value;}
+  const soin=$('#r-soin'),note=$('#r-cardnote'),payB=$('[data-ch=carte]',rf);
+  const sync=()=>{const ok=canPay(soin);payB.hidden=!ok;note.hidden=ok;};soin.addEventListener('change',sync);sync();
+  let ch='whatsapp';$$('[data-ch]',rf).forEach(b=>b.addEventListener('click',()=>{ch=b.dataset.ch;}));
+  rf.addEventListener('submit',async e=>{e.preventDefault();ch=(e.submitter&&e.submitter.dataset.ch)||ch;if(!need(rf))return;
+    const v=id=>$(id).value.trim();const tit=($('input[name=tit]:checked',rf)||{}).value||'';
+    if(v('#r-tel').replace(/\D/g,'').length<8){$('#r-tel').classList.add('err');$('#r-err').textContent='Numéro de téléphone invalide.';return;}
+    $('#r-err').textContent='';
+    if(ch==='carte'&&canPay(soin)){toPay(soin,{name:v('#r-name'),tel:v('#r-tel'),date:v('#r-date'),time:v('#r-time'),persons:v('#r-nb'),note:v('#r-msg')});return;}
+    const btn=e.submitter||$('[data-ch=whatsapp]',rf);busy(btn,true,'Enregistrement…');
+    const ref=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:'',price:null},persons:v('#r-nb'),name:v('#r-name'),tel:v('#r-tel'),date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
+    busy(btn,false);
+    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Titulaire : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${v('#r-tel')}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
+    openWA(msg,rf);});}
 const cf=$('#contact');if(cf){cf.addEventListener('submit',e=>{e.preventDefault();if(!need(cf))return;const v=id=>$(id).value.trim();
   const msg=`Bonjour Amarok Spa 👋\n${v('#c-msg')}\n\n— ${v('#c-name')}${v('#c-tel')?' · '+v('#c-tel'):''}`;send(msg,cf);});}
 $$('#year').forEach(y=>y.textContent=new Date().getFullYear());
@@ -64,9 +100,10 @@ $$('.filters').forEach(f=>{const grid=f.nextElementSibling;f.querySelectorAll('b
 const toast=$('.toast');let tt;function showToast(m){if(!toast)return;$('span',toast).textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),4200);}
 window.__toast=showToast;
 // quick booking (home)
-const qb=$('#qb');if(qb){const d=$('#qb-date');const t=new Date();d.min=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-  qb.addEventListener('submit',e=>{e.preventDefault();const soin=$('#qb-soin').value,nb=$('#qb-nb').value,dv=d.value;
-  const msg=`Bonjour Amarok Spa 👋\nJe souhaite réserver :\n• Soin : ${soin}\n• Personnes : ${nb}\n• Date : ${dv?fr(dv):'à convenir'}\nQuelles heures sont disponibles ?`;send(msg,qb);});}
+const qb=$('#qb');if(qb){const qs=$('#qb-soin'),qpay=$('[data-ch=carte]',qb);const qsync=()=>{qpay.hidden=!canPay(qs);};qs.addEventListener('change',qsync);qsync();
+  qb.addEventListener('submit',e=>{e.preventDefault();const ch=(e.submitter&&e.submitter.dataset.ch)||'whatsapp';const nb=$('#qb-nb').value,dv=$('#qb-date').value;
+  if(ch==='carte'&&canPay(qs)){toPay(qs,{date:dv,persons:parseInt(nb)||1});return;}
+  location.href='reservation.html?s='+encodeURIComponent(slugOf(qs))+(dv?'&d='+dv:'')+'&n='+(parseInt(nb)||1)+'#resa';});}
 // parallax on exception band
 const px=$$('.except .bg, .phead .bg');function para(){px.forEach(b=>{const r=b.parentElement.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;b.style.translate=`0 ${(r.top*-0.12).toFixed(1)}px`;});}
 addEventListener('scroll',para,{passive:true});para();
