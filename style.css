@@ -699,3 +699,10 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 .ty.unpaid .ty-check path{display:none}
 @media print{header.site,footer,.phead,.mbar,.wa-float,.totop,.btns,.fine,#m-retry{display:none!important}body{background:#fff;color:#000}.formcard{border:0!important;background:none!important}.sum-dl dt,.sum-dl dd,h2{color:#000!important}}
 [hidden]{display:none!important}
+/* phone field */
+.tel{display:flex;gap:10px}
+.tel select{flex:0 0 132px;width:132px;min-width:0}
+.tel input{flex:1;min-width:0}
+.tel.ok input{border-color:rgba(127,197,135,.6)}
+.tel-h{font-size:13.5px;margin:8px 2px 0;min-height:1px;color:var(--tx3)}
+.tel-h.ok{color:#8fd493}.tel-h.bad{color:#e89a8c}

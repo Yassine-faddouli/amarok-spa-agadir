@@ -27,7 +27,7 @@ if (form) {
     $('#s-price').textContent = dh(o.price) + (n > 1 ? ' / pers.' : '');
     $('#s-pers').textContent = n; $('#s-total').textContent = dh(o.price * n);
   }
-  let cal = null;
+  let cal = null; const phone = window.AmkPhone && window.AmkPhone($('#p-tel'));
   durs.addEventListener('change', e => { opt = +e.target.value; render(); cal && cal.refresh(); });
   pers.addEventListener('change', () => { render(); cal && cal.refresh(); }); render();
   try { const pre = JSON.parse(sessionStorage.getItem('amk-prefill') || 'null'); if (pre) {
@@ -43,11 +43,11 @@ if (form) {
     e.preventDefault(); err('');
     const v = s => $(s).value.trim();
     for (const sel of (gift ? ['#p-gname', '#p-name', '#p-tel'] : ['#p-name', '#p-tel'])) { const el = $(sel); const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad) { el.focus(); return err('Merci de remplir les champs marqués *.'); } }
-    if (v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); $('#p-tel').focus(); return err('Numéro de téléphone invalide.'); }
+    if (phone ? !phone.valid() : v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); $('#p-tel').focus(); return err('Numéro de téléphone incorrect : vérifiez les chiffres et le pays.'); }
     if (!gift && (!v('#p-date') || !v('#p-time'))) { cal && cal.flag(); return err('Choisissez un jour puis une heure dans le calendrier.'); }
     const o = item.opts[opt], n = gift ? 1 : +pers.value, link = (links[id + '|' + o.dur] || '').trim();
     const btn = $('#p-go'), lab = btn.querySelector('span'), lab0 = lab.textContent; btn.disabled = true; lab.textContent = 'Redirection vers le paiement…';
-    const payload = { action: 'create', channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: v('#p-tel'),
+    const payload = { action: 'create', channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: phone ? phone.e164() : v('#p-tel'),
       date: gift ? '' : v('#p-date'), time: gift ? '' : v('#p-time'), note: v('#p-note'), gift, giftName: gift ? v('#p-gname') : '', giftMsg: gift ? v('#p-gmsg') : '', payLink: link, website: v('#p-website') };
     let j;
     try {

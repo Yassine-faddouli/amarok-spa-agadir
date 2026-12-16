@@ -68,7 +68,7 @@ function busy(btn,on,txt){if(!btn)return;btn.disabled=on;if(on){btn.dataset.t=bt
 const rf=$('#resa');if(rf){
   const P=new URLSearchParams(location.search),q=P.get('soin'),qs0=P.get('s');{const s=$('#r-soin');let hit=qs0&&[...s.options].find(o=>o.dataset.s===qs0);if(!hit&&q)hit=[...s.options].find(o=>o.text===q)||[...s.options].find(o=>o.text.startsWith(q));if(hit)s.value=hit.value;}
   const soin=$('#r-soin'),note=$('#r-cardnote'),payB=$('[data-ch=carte]',rf);
-  const nbS=$('#r-nb');const durOf=()=>{const c=window.CATALOG&&window.CATALOG[slugOf(soin)];return c?c.opts[0].dur:'1 h';};
+  const nbS=$('#r-nb');const rph=window.AmkPhone&&window.AmkPhone($('#r-tel'));const durOf=()=>{const c=window.CATALOG&&window.CATALOG[slugOf(soin)];return c?c.opts[0].dur:'1 h';};
   const rcal=window.AmkCal&&$('#r-cal')?window.AmkCal($('#r-cal'),{dateInput:$('#r-date'),timeInput:$('#r-time'),getDur:durOf,getPersons:()=>parseInt(nbS.value)||1}):null;
   const sync=()=>{const ok=canPay(soin);payB.hidden=!ok;note.hidden=ok;};soin.addEventListener('change',()=>{sync();rcal&&rcal.refresh();});nbS.addEventListener('change',()=>rcal&&rcal.refresh());sync();
   let ch='whatsapp';$$('[data-ch]',rf).forEach(b=>b.addEventListener('click',()=>{ch=b.dataset.ch;}));
@@ -76,14 +76,15 @@ const rf=$('#resa');if(rf){
     if(rcal&&(!$('#r-date').value||!$('#r-time').value)){need(rf);rcal.flag();$('#r-err').textContent='Choisissez un jour puis une heure dans le calendrier.';return;}
     if(!need(rf))return;
     const v=id=>$(id).value.trim();const tit=($('input[name=tit]:checked',rf)||{}).value||'';
-    if(v('#r-tel').replace(/\D/g,'').length<8){$('#r-tel').classList.add('err');$('#r-err').textContent='Numéro de téléphone invalide.';return;}
+    if(rph?!rph.valid():v('#r-tel').replace(/\D/g,'').length<8){$('#r-tel').classList.add('err');$('#r-tel').focus();$('#r-err').textContent='Numéro de téléphone incorrect : vérifiez les chiffres et le pays.';return;}
+    const telV=rph?rph.e164():v('#r-tel'),telP=rph?rph.pretty():v('#r-tel');
     $('#r-err').textContent='';
-    if(ch==='carte'&&canPay(soin)){toPay(soin,{name:v('#r-name'),tel:v('#r-tel'),date:v('#r-date'),time:v('#r-time'),persons:v('#r-nb'),note:v('#r-msg')});return;}
+    if(ch==='carte'&&canPay(soin)){toPay(soin,{name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),persons:v('#r-nb'),note:v('#r-msg')});return;}
     const btn=e.submitter||$('[data-ch=whatsapp]',rf);busy(btn,true,'Enregistrement…');
-    const sv=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:'',price:null},persons:v('#r-nb'),name:v('#r-name'),tel:v('#r-tel'),date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
+    const sv=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:'',price:null},persons:v('#r-nb'),name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
     busy(btn,false);
     if(sv.error){$('#r-err').textContent=sv.error;if(sv.slot&&rcal){rcal.refresh(true);rcal.flag();}return;}const ref=sv.ref;
-    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Titulaire : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${v('#r-tel')}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
+    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Titulaire : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
     openWA(msg,rf);});}
 const cf=$('#contact');if(cf){cf.addEventListener('submit',e=>{e.preventDefault();if(!need(cf))return;const v=id=>$(id).value.trim();
   const msg=`Bonjour Amarok Spa 👋\n${v('#c-msg')}\n\n— ${v('#c-name')}${v('#c-tel')?' · '+v('#c-tel'):''}`;send(msg,cf);});}
