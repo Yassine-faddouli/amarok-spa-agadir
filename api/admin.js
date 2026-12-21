@@ -1,10 +1,9 @@
 import { all, load, save, STATUSES, clean, getConfig, setConfig, refreshPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
-import { timingSafeEqual } from 'node:crypto';
-const ok = k => { const a = Buffer.from(String(k || '')), b = Buffer.from(process.env.ADMIN_KEY || '#none#'); return a.length === b.length && timingSafeEqual(a, b); };
+import { checkKey } from './_auth.js';
 const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null, hm = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (!ok(req.headers['x-admin-key'])) return res.status(401).json({ error: 'auth' });
+  if (!(await checkKey(req.headers['x-admin-key']))) return res.status(401).json({ error: 'auth' });
   try {
     if (req.method === 'GET') {
       const bookings = await all();
