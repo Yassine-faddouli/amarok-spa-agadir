@@ -4,9 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Réservations – Amarok Spa (admin)</title>
 <meta name="robots" content="noindex,nofollow">
-<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="icon" href="/favicon.ico?v=721eca32" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=375d943c">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/style.css?v=7fbb4c38">
 <style>
 body{padding:0}
 .ad-top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -127,12 +127,12 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
 </head>
 <body>
 <div class="login" id="login">
-  <form class="formcard" id="lf"><img src="/img/logo-gold.png" alt="AMAROK" style="height:44px;margin-bottom:22px">
+  <form class="formcard" id="lf"><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK" style="height:44px;margin-bottom:22px">
     <h2>Réservations</h2><p>Espace privé. Entrez votre mot de passe.</p>
     <div class="f"><label for="k">Mot de passe</label><input id="k" type="password" autocomplete="current-password" required></div>
     <p class="ferr" id="le"></p><button class="btn btn-t" type="submit">Se connecter</button>
     <p class="fgl">Mot de passe oublié ? Contactez Aura Acquisition.</p></form>
-  <form class="formcard" id="rs" hidden><img src="/img/logo-gold.png" alt="AMAROK" style="height:44px;margin-bottom:22px">
+  <form class="formcard" id="rs" hidden><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK" style="height:44px;margin-bottom:22px">
     <h2>Créer le mot de passe</h2><p>Choisissez le mot de passe de l’espace admin (10 caractères minimum). Gardez-le en lieu sûr.</p>
     <div class="f"><label for="rp">Nouveau mot de passe</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
     <div class="f"><label for="rp2">Confirmer</label><input id="rp2" type="password" autocomplete="new-password" minlength="10" required></div>
@@ -146,7 +146,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
   <div class="g2"><div><label for="d-total">Prix total (DH)</label><input id="d-total" type="number" min="0" step="10" inputmode="numeric"></div><div><label for="d-note">Note du client</label><input id="d-note" maxlength="600"></div></div>
   <p class="ferr" id="d-err" role="alert"></p><div class="row dg-b"><button class="btn btn-t btn-sm" type="submit" id="d-ok">Enregistrer</button><button class="btn btn-o btn-sm" type="button" id="d-x">Fermer</button></div></form></dialog>
 <div id="app" hidden>
-  <header class="ad-top"><div class="wrap"><img src="/img/logo-gold.png" alt="AMAROK"><div class="r">
+  <header class="ad-top"><div class="wrap"><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK"><div class="r">
     <span class="mz" id="mz"><i></i><span>Manza</span></span><button class="btn btn-o btn-sm" id="rf">Actualiser</button><button class="btn btn-o btn-sm" id="out">Déconnexion</button></div></div></header>
   <main class="ad-wrap">
     <div class="tabs"><button class="on" data-tab="res">Réservations</button><button data-tab="av">Disponibilités</button><button data-tab="pay">Paiement</button><button data-tab="acct">Compte</button></div>
@@ -184,7 +184,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
     </div></div>
   </main>
 </div>
-<script src="/catalog.js"></script>
+<script src="/catalog.js?v=93c4bfff"></script>
 <script>
 {
 const $=s=>document.querySelector(s);

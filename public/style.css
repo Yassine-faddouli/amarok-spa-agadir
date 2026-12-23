@@ -764,7 +764,7 @@ a>svg,button>svg,span>svg,li>svg,.ic svg,nav svg{flex:none}
   .btn-sm{padding-left:16px;padding-right:16px}
   .mbar a{letter-spacing:.06em}
 }
-@media (max-width:345px){.btn,.btn-pay{letter-spacing:.02em;font-size:11px;gap:7px;padding-left:8px;padding-right:8px}.btn-sm{padding-left:14px;padding-right:14px}}
+@media (max-width:345px){.btn,.btn-pay{letter-spacing:0;font-size:11px;gap:6px;padding-left:6px;padding-right:6px}.btn-sm{padding-left:14px;padding-right:14px}}
 
 /* round icons stay round; phone numbers never break; labels line up with their field */
 .ic,.clist .ic,.sum-top .ic,.av,.soc a,.psteps b{flex:none}
