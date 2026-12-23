@@ -91,7 +91,7 @@ body{padding:0}
         <label>Clients en même temps</label><input id="c-cap" type="number" min="1" max="50" style="width:110px">
         <label>Horaires</label><div class="row"><select id="c-open"></select><span>→</span><select id="c-close"></select></div>
         <label>Réserver au minimum</label><div class="row"><select id="c-lead"><option value="0">Immédiatement</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="240">4 h avant</option><option value="1440">La veille</option></select></div>
-        <label>Fermé chaque semaine</label><div class="row wk" id="c-wk"></div></div>
+        <label>Jours ouverts (coché = ouvert)</label><div class="row wk" id="c-wk"></div><p class="ferr" id="c-warn" role="alert"></p></div>
       <div class="kpi"><h3>Fermer une journée</h3><p>Jour férié, congé, événement privé… plus aucune réservation ce jour-là.</p>
         <div class="row"><input type="date" id="c-day"><button class="btn btn-o btn-sm" type="button" id="c-add">Fermer ce jour</button></div><div class="tagl" id="c-days"></div></div>
       <div class="kpi" style="grid-column:1/-1"><h3>Bloquer des heures</h3><p>Choisissez un jour puis touchez les heures à bloquer (en rouge = bloqué).</p>
@@ -165,8 +165,8 @@ const WD=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 function fillCfg(){if(!CFG)return;$('#c-cap').value=CFG.capacity;
   $('#c-open').innerHTML=HRS.map(h=>`<option ${h===CFG.open?'selected':''}>${h}</option>`).join('');$('#c-close').innerHTML=HRS.map(h=>`<option ${h===CFG.close?'selected':''}>${h}</option>`).join('');
   $('#c-lead').value=String(CFG.leadMin);
-  $('#c-wk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}" ${CFG.weeklyClosed.includes(d)?'checked':''}>${WD[d]}</label>`).join('');
-  drawDays();drawSlots();}
+  $('#c-wk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}" ${CFG.weeklyClosed.includes(d)?'':'checked'}>${WD[d]}</label>`).join('');
+  drawDays();drawSlots();warnCfg();}
 function drawDays(){$('#c-days').innerHTML=CFG.closedDays.length?CFG.closedDays.map(d=>`<span>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}<button data-rm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span style="border:0;color:var(--tx3)">Aucun jour fermé</span>';}
 function drawSlots(){const d=$('#c-bday').value;if(!d){$('#c-slots').innerHTML='';return;}const bl=CFG.blocked[d]||[];const out=[];
   const toM=t=>+t.slice(0,2)*60+ +t.slice(3);for(let m=toM(CFG.open);m<toM(CFG.close);m+=30){const t=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;out.push(`<button type="button" data-t="${t}" class="${bl.includes(t)?'off':''}">${t.replace(':','h')}</button>`);}
@@ -175,7 +175,10 @@ $('#c-add').onclick=()=>{const d=$('#c-day').value;if(d&&!CFG.closedDays.include
 $('#c-days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){CFG.closedDays=CFG.closedDays.filter(x=>x!==b.dataset.rm);drawDays();}});
 $('#c-bday').addEventListener('change',drawSlots);
 $('#c-slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const d=$('#c-bday').value,t=b.dataset.t;const bl=new Set(CFG.blocked[d]||[]);bl.has(t)?bl.delete(t):bl.add(t);CFG.blocked[d]=[...bl];b.classList.toggle('off');});
-$('#c-save').onclick=async()=>{CFG.capacity=+$('#c-cap').value;CFG.open=$('#c-open').value;CFG.close=$('#c-close').value;CFG.leadMin=+$('#c-lead').value;CFG.weeklyClosed=[...document.querySelectorAll('#c-wk input:checked')].map(x=>+x.value);
+function warnCfg(){const n=document.querySelectorAll('#c-wk input:checked').length,o=$('#c-open').value,c=$('#c-close').value;
+  const m=!n?'Attention : tous les jours sont fermés. Aucun client ne peut réserver. Cochez les jours ouverts, puis enregistrez.':c<=o?'Attention : l’heure de fermeture doit être après l’heure d’ouverture. Aucun client ne peut réserver.':'';$('#c-warn').textContent=m;return m;}
+['c-wk','c-open','c-close'].forEach(i=>$('#'+i).addEventListener('change',warnCfg));
+$('#c-save').onclick=async()=>{const w=warnCfg();if(w){alert(w);return;}CFG.capacity=+$('#c-cap').value;CFG.open=$('#c-open').value;CFG.close=$('#c-close').value;CFG.leadMin=+$('#c-lead').value;CFG.weeklyClosed=[...document.querySelectorAll('#c-wk input:not(:checked)')].map(x=>+x.value);
   try{const j=await api('POST',{config:CFG});CFG=j.config;fillCfg();$('#c-ok').textContent='Enregistré ✓';setTimeout(()=>$('#c-ok').textContent='',2500);}catch(e){alert('Erreur, réessayez.');}};
 $('#out').onclick=()=>{try{sessionStorage.removeItem('amk-admin')}catch(e){}KEY='';location.reload();};
 $('#csv').onclick=()=>{const cols=['ref','createdAt','status','channel','title','name','tel','service','duration','persons','price','total','date','time','gift','giftName','note','adminNote'];

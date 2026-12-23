@@ -39,6 +39,7 @@ export default async function handler(req, res) {
           blocked: c.blocked && typeof c.blocked === 'object' ? Object.fromEntries(Object.entries(c.blocked).filter(([d, v]) => iso(d) && Array.isArray(v) && v.length).map(([d, v]) => [d, [...new Set(v.map(hm).filter(Boolean))].sort()])) : cur.blocked,
           step: DEFAULT_CFG.step, daysAhead: DEFAULT_CFG.daysAhead
         };
+        if (new Set(next.weeklyClosed).size === 7 || next.close <= next.open) return res.status(400).json({ error: 'Il faut au moins un jour ouvert et une heure de fermeture après l’ouverture.' });
         return res.status(200).json({ config: await setConfig(next) });
       }
       const bk = await load(clean(body.ref, 20));
