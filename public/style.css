@@ -1,6 +1,6 @@
-@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=1dd49afc) format('woff2')}
-@font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=e0c764a8) format('woff2')}
-@font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=54af24bd) format('woff2')}
+@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=94621f7a) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=55dee710) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=678d258f) format('woff2')}
 :root{
   --bg:#1A1613;--bg2:#201B17;--bg3:#262019;--card:rgba(255,255,255,.025);
   --gold:#C6A264;--gold2:#E3CD9E;--gold3:#A8844A;--ink:#201A12;
