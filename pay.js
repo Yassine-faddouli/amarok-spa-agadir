@@ -35,8 +35,14 @@ if (form) {
     set('#p-name', pre.name); set('#p-tel', pre.tel); set('#p-date', pre.date); set('#p-time', pre.time); set('#p-note', pre.note);
     if (pre.persons) { const n = Math.min(Math.max(parseInt(pre.persons) || 1, 1), 10); if ([...pers.options].some(o => +o.value === n)) { pers.value = String(n); render(); } }
     sessionStorage.removeItem('amk-prefill'); } } catch (e) {}
+  // back from the card page without paying: put everything back in the form
+  if (q.get('annule')) { const l = store.get('amk-last'); if (l && l.ref === q.get('annule')) {
+    const i = item.opts.findIndex(o => o.dur === l.duration), set = (sel, v) => { const el = $(sel); if (el && v) el.value = v; };
+    if (i > 0) { opt = i; durs.querySelectorAll('input')[i].checked = true; }
+    set('#p-name', l.name); set('#p-tel', l.tel); set('#p-date', l.date); set('#p-time', l.time); set('#p-note', l.note); set('#p-gname', l.giftName);
+    if (!gift && l.persons) pers.value = String(l.persons); render(); } }
   if (!gift && window.AmkCal) cal = window.AmkCal($('#p-cal'), { dateInput: $('#p-date'), timeInput: $('#p-time'), getDur: () => item.opts[opt].dur, getPersons: () => +pers.value || 1, onChange: (d, t) => { if (d && t) err(''); } });
-  if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Paiement non finalisé. Votre créneau reste bloqué 20 min\u00a0: vous pouvez réessayer.'), 900);
+  if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Paiement non finalisé. Vos informations sont gardées\u00a0: vous pouvez réessayer.'), 900);
 
   const err = m => { $('#p-err').textContent = m || ''; };
   form.addEventListener('submit', async e => {

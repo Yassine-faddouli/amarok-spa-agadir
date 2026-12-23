@@ -1,5 +1,5 @@
 import { put, get, list } from '@vercel/blob';
-export const STATUSES = ['paiement en cours', 'paiement à vérifier', 'en attente', 'payé', 'terminé', 'annulé'];
+export const STATUSES = ['paiement en cours', 'paiement à vérifier', 'en attente', 'confirmé', 'payé', 'terminé', 'annulé'];
 const path = ref => `bookings/${ref}.json`;
 async function readJSON(p) {
   try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
@@ -25,7 +25,7 @@ export const durMin = d => { const s = String(d || '').toLowerCase(); let m = 0;
 // bookings that occupy a slot
 export function occupies(b, now = Date.now()) {
   if (!b.date || !b.time || b.gift) return false;
-  if (['payé', 'terminé', 'paiement à vérifier'].includes(b.status)) return true;
+  if (['confirmé', 'payé', 'terminé', 'paiement à vérifier'].includes(b.status)) return true;
   if (b.status === 'paiement en cours') return now - Date.parse(b.createdAt) < HOLD_MIN * 60000;
   return false;
 }
@@ -74,11 +74,25 @@ export async function manzaKey(fresh) {
 export async function setManzaKey(key) { await write('secret/manza.json', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
 export const manzaFromEnv = () => !!process.env.MANZA_API_KEY;
 export const manzaOn = async () => !!(await manzaKey());
-export async function testManzaKey(key) {
-  const r = await fetch(MZ() + '/api/accounts', { headers: { Authorization: 'Bearer ' + key, Accept: 'application/json' } });
-  if (!r.ok) return { ok: false, status: r.status };
-  const j = await r.json().catch(() => ({})); const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-  return { ok: true, accounts: arr.length };
+// full check before a key is saved and locked: accounts (read), payment sessions (write, then read)
+export async function testManzaKey(key, origin) {
+  const call = (method, p, body) => fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const a = await call('GET', 'api/accounts');
+  if (!a.ok) return { ok: false, step: 'accounts', status: a.status };
+  const id = pickAccount(await a.json().catch(() => ({})));
+  if (!id) return { ok: false, step: 'none', status: 200 };
+  const c = await call('POST', 'api/checkout_sessions', { account_id: id, amount: '10.00', success_url: origin + '/', cancel_url: origin + '/', description: 'Test de connexion du site – ne pas payer' });
+  if (!c.ok) { console.error('manza test', c.status, (await c.text()).slice(0, 300)); return { ok: false, step: 'write', status: c.status }; }
+  const s = await c.json().catch(() => ({}));
+  if (!s.id || !s.url) return { ok: false, step: 'write', status: 200 };
+  const g = await call('GET', 'api/checkout_sessions/' + encodeURIComponent(s.id));
+  if (!g.ok) return { ok: false, step: 'read', status: g.status };
+  return { ok: true };
+}
+function pickAccount(j) {
+  const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
+  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
+  return a ? a.id : null;
 }
 async function mz(method, p, body) {
   const key = await manzaKey();
@@ -91,17 +105,15 @@ let ACC = null;
 async function accountId() {
   if (process.env.MANZA_ACCOUNT_ID) return process.env.MANZA_ACCOUNT_ID;
   if (ACC) return ACC;
-  const j = await mz('GET', 'api/accounts');
-  const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
-  if (!a) throw new Error('manza: no account');
-  ACC = a.id; return ACC;
+  const id = pickAccount(await mz('GET', 'api/accounts'));
+  if (!id) throw new Error('manza: no account');
+  ACC = id; return ACC;
 }
 export async function createCheckout(b, origin) {
   const s = await mz('POST', 'api/checkout_sessions', {
     account_id: await accountId(), amount: Number(b.total).toFixed(2),
     success_url: `${origin}/merci?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/payer?s=${encodeURIComponent(b.serviceId)}&annule=${b.ref}`,
+    cancel_url: `${origin}/payer?s=${encodeURIComponent(b.serviceId)}${b.gift ? '&gift=1' : ''}&annule=${b.ref}`,
     description: `${b.service} – ${b.duration} – ${b.persons} pers. – réf. ${b.ref}`.slice(0, 250),
     customer_name: b.name, metadata: { ref: b.ref, date: b.date, time: b.time }
   });
@@ -120,4 +132,13 @@ export async function refreshPaid(bk) {
     if (r.paid) { bk.status = 'payé'; bk.paidAt = new Date().toISOString(); bk.card = r.card; bk.history.push({ at: bk.paidAt, status: 'payé', by: 'Manza' }); await save(bk); return true; }
   } catch (e) { console.error(e); }
   return false;
+}
+
+// Clients who paid but closed the page before coming back: ask Manza about every recent unpaid card booking.
+let SWEPT = 0;
+export async function sweepPaid(bookings, force) {
+  if (!force && Date.now() - SWEPT < 45000) return bookings;
+  SWEPT = Date.now();
+  await Promise.all(bookings.filter(b => b.status === 'paiement en cours' && b.sessionId && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3).map(refreshPaid));
+  return bookings;
 }

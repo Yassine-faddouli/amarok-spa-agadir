@@ -1,4 +1,4 @@
-import { all, load, save, STATUSES, clean, getConfig, setConfig, refreshPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
+import { all, load, save, STATUSES, clean, getConfig, setConfig, sweepPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
 import { checkKey } from './_auth.js';
 const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null, hm = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
 export default async function handler(req, res) {
@@ -8,8 +8,7 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const bookings = await all();
       // re-check recent unpaid card bookings with Manza
-      const recent = bookings.filter(b => b.status === 'paiement en cours' && b.sessionId && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3);
-      await Promise.all(recent.map(refreshPaid));
+      await sweepPaid(bookings, true);
       const k = await manzaKey();
       return res.status(200).json({ bookings, statuses: STATUSES, config: await getConfig(), manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: k.startsWith('sk_live'), env: manzaFromEnv() } : null });
     }
@@ -22,8 +21,15 @@ export default async function handler(req, res) {
         const key = clean(body.manzaKey, 300);
         if (!key) { if (owner) await setManzaKey(null); return res.status(200).json({ manza: await manzaOn() }); }
         if (!/^sk_(live|test)_[A-Za-z0-9]{10,}$/.test(key)) return res.status(400).json({ error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' });
-        const t = await testManzaKey(key);
-        if (!t.ok) return res.status(400).json({ error: t.status === 401 || t.status === 403 ? 'Manza refuse cette clé\u00a0: vérifiez qu’elle est copiée en entier et qu’elle a la permission Comptes (lecture).' : 'Manza ne répond pas (' + t.status + '). Réessayez.' });
+        const t = await testManzaKey(key, `https://${req.headers['x-forwarded-host'] || req.headers.host}`);
+        if (!t.ok) {
+          const denied = t.status === 401 || t.status === 403, m = {
+            accounts: t.status === 401 ? 'Manza ne reconnaît pas cette clé\u00a0: copiez-la en entier.' : 'Il manque la permission Comptes (Lecture). Créez une nouvelle clé avec cette permission.',
+            none: 'Cette clé ne donne accès à aucun compte. Vérifiez que le compte Manza est bien ouvert.',
+            write: denied ? 'Il manque la permission Sessions de paiement (Écriture). Créez une nouvelle clé avec cette permission.' : 'Manza refuse de créer une page de paiement (' + t.status + '). Vérifiez avec Manza que le paiement par carte est activé sur ce compte.',
+            read: 'Il manque la permission Sessions de paiement (Lecture). Créez une nouvelle clé avec cette permission.' };
+          return res.status(400).json({ error: ((!denied && t.step !== 'none' && t.step !== 'write') ? 'Manza ne répond pas (' + t.status + '). Réessayez.' : m[t.step]) + ' Rien n’a été enregistré.' });
+        }
         await setManzaKey(key);
         return res.status(200).json({ manza: true, manzaInfo: { end: key.slice(-4), live: key.startsWith('sk_live'), env: false } });
       }

@@ -1,4 +1,4 @@
-import { save, load, clean, all, getConfig, freeSlots, durMin, manzaOn, createCheckout, refreshPaid } from './_store.js';
+import { save, load, clean, all, sweepPaid, getConfig, freeSlots, durMin, manzaOn, createCheckout, refreshPaid } from './_store.js';
 import { PRICES } from './_catalog.js';
 import { randomBytes } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
@@ -36,7 +36,9 @@ export default async function handler(req, res) {
       booking.total = booking.price ? booking.price * booking.persons : null;
       // the slot must still be free
       if (!gift && booking.date && booking.time) {
-        const free = freeSlots(await getConfig(), await all(), durMin(booking.duration), booking.persons, booking.date, 1)[booking.date] || [];
+        // a client who retries is not blocked by his own unpaid attempt
+        const others = (await sweepPaid(await all(), true)).filter(x => !(x.status === 'paiement en cours' && x.tel === tel && x.date === booking.date));
+        const free = freeSlots(await getConfig(), others, durMin(booking.duration), booking.persons, booking.date, 1)[booking.date] || [];
         if (!free.includes(booking.time)) return res.status(409).json({ error: 'Ce créneau vient d’être pris. Choisissez une autre heure.', code: 'slot' });
       }
       await save(booking);
