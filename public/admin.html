@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico?v=721eca32" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=375d943c">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=7fbb4c38">
+<link rel="stylesheet" href="/style.css?v=ebc02e75">
 <style>
 body{padding:0}
 .ad-top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
@@ -123,6 +123,11 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
 }
 @media (max-width:400px){.ad-top .r{gap:5px}.ad-top .btn{padding:0 9px;font-size:10.5px;letter-spacing:0}.ad-top .wrap{gap:8px;padding:0 10px}.ad-top img{height:26px}}
 @media (max-width:350px){.acts .n3{grid-template-columns:1fr 1fr!important}.acts .n3 button:first-child{grid-column:1/-1!important}#dg .g4{grid-template-columns:1fr}.wk{grid-template-columns:repeat(3,1fr)}}
+.login .formcard>.ferr{color:#e89a8c;margin:4px 0 0;font-size:14px}.login .formcard>.fgl{margin:16px 0 0;font-size:13.5px}
+.tabs button.on,.acts button.ok,#flt button.on{background-origin:border-box}
+#add{gap:0}
+#dg .dg-b{gap:14px}#dg.gift .g4{grid-template-columns:1fr 1fr}
+@media (max-width:700px){#ac-ps{width:100%}dialog#dg{padding:18px 16px}#dg label{margin:10px 0 5px}#flt{margin-left:-16px;padding-left:16px;max-width:none}.mz{display:none}}
 </style>
 </head>
 <body>
@@ -133,7 +138,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
     <p class="ferr" id="le"></p><button class="btn btn-t" type="submit">Se connecter</button>
     <p class="fgl">Mot de passe oublié ? Contactez Aura Acquisition.</p></form>
   <form class="formcard" id="rs" hidden><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK" style="height:44px;margin-bottom:22px">
-    <h2>Créer le mot de passe</h2><p>Choisissez le mot de passe de l’espace admin (10 caractères minimum). Gardez-le en lieu sûr.</p>
+    <h2>Créer le mot de passe</h2><p>Choisissez le mot de passe de l’espace admin (10 caractères minimum). Gardez&#8209;le en lieu sûr.</p>
     <div class="f"><label for="rp">Nouveau mot de passe</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
     <div class="f"><label for="rp2">Confirmer</label><input id="rp2" type="password" autocomplete="new-password" minlength="10" required></div>
     <p class="ferr" id="rs-m"></p><button class="btn btn-t" type="submit">Enregistrer</button></form>
@@ -141,7 +146,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
 <div id="tst" role="status"></div>
 <dialog id="dg" aria-labelledby="dg-t"><form id="df" novalidate><h2 id="dg-t">Ajouter une réservation</h2><p class="dg-p" id="dg-p"></p>
   <div class="g2"><div><label for="d-name">Nom &amp; prénom *</label><input id="d-name" maxlength="80" autocomplete="off"></div><div><label for="d-tel">Téléphone *</label><input id="d-tel" type="tel" inputmode="tel" autocomplete="off" placeholder="06… ou +33…"></div></div>
-  <label for="d-svc">Soin *</label><input id="d-svc" list="d-list" maxlength="120" autocomplete="off" placeholder="Choisissez ou écrivez le soin"><datalist id="d-list"></datalist>
+  <label for="d-svc">Soin *</label><input id="d-svc" list="d-list" maxlength="120" autocomplete="off" placeholder="Choisir ou écrire le soin"><datalist id="d-list"></datalist>
   <div class="g4"><div><label for="d-dur">Durée</label><select id="d-dur"></select></div><div><label for="d-nb">Personnes</label><input id="d-nb" type="number" min="1" max="20"></div><div class="nogift"><label for="d-date">Jour *</label><input id="d-date" type="date"></div><div class="nogift"><label for="d-time">Heure *</label><select id="d-time"></select></div></div>
   <div class="g2"><div><label for="d-total">Prix total (DH)</label><input id="d-total" type="number" min="0" step="10" inputmode="numeric"></div><div><label for="d-note">Note du client</label><input id="d-note" maxlength="600"></div></div>
   <p class="ferr" id="d-err" role="alert"></p><div class="row dg-b"><button class="btn btn-t btn-sm" type="submit" id="d-ok">Enregistrer</button><button class="btn btn-o btn-sm" type="button" id="d-x">Fermer</button></div></form></dialog>
@@ -160,7 +165,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
       <div class="kpi"><h3>Horaires &amp; places</h3><p>Le site propose seulement les heures libres selon ces réglages.</p>
         <label for="c-cap">Clients en même temps (cabines / masseuses)</label><input id="c-cap" type="number" min="1" max="50" style="width:110px">
         <label>Horaires</label><div class="row"><select id="c-open"></select><span>→</span><select id="c-close"></select></div>
-        <label>Réserver au minimum</label><div class="row"><select id="c-lead"><option value="0">Immédiatement</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="240">4 h avant</option><option value="1440">La veille</option></select></div>
+        <label for="c-lead">Délai minimum avant le rendez-vous</label><div class="row"><select id="c-lead"><option value="0">Aucun délai</option><option value="30">30 min</option><option value="60">1 h</option><option value="120">2 h</option><option value="240">4 h</option><option value="1440">La veille</option></select></div>
         <label>Jours ouverts (coché = ouvert)</label><div class="row wk" id="c-wk"></div><p class="ferr" id="c-warn" role="alert"></p></div>
       <div class="kpi"><h3>Fermer une journée</h3><p>Jour férié, congé, événement privé… plus aucune réservation ce jour-là. Pensez à enregistrer en bas.</p>
         <div class="row"><input type="date" id="c-day"><button class="btn btn-o btn-sm" type="button" id="c-add">Fermer ce jour</button></div><div class="tagl" id="c-days"></div></div>
@@ -171,7 +176,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
       <div class="kpi pz" style="grid-column:1/-1;max-width:760px"><h3>Paiement par carte (Manza)</h3>
         <p id="pz-state">Chargement…</p>
         <div id="pz-form"><label for="pz-key">Clé API Manza</label>
-        <div class="row"><input id="pz-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_…" style="flex:1;min-width:260px"><button class="btn btn-t btn-sm" type="button" id="pz-go">Connecter</button></div>
+        <div class="row"><input id="pz-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_…" style="flex:1;min-width:min(260px,100%)"><button class="btn btn-t btn-sm" type="button" id="pz-go">Connecter</button></div>
         <ol class="stp"><li>Ouvrez le compte Manza <b>d’Amarok</b> : Paramètres → Développeur → Clés API → Créer.</li><li>Permissions : <b>Sessions de paiement</b> (Lecture + Écriture) et <b>Comptes</b> (Lecture), rien d’autre. Adresses IP : laisser vide.</li><li>Copiez la clé, collez-la ici, puis touchez <b>Connecter</b>. Le site teste la clé avant de l’enregistrer.</li></ol></div>
         <p class="ferr" id="pz-err"></p>
       </div></div></div>
@@ -184,7 +189,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
     </div></div>
   </main>
 </div>
-<script src="/catalog.js?v=93c4bfff"></script>
+<script src="/catalog.js?v=40bfd87a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -213,7 +218,7 @@ const waMsg=b=>{const w=b.date?` le ${fday(b.date)}${b.time?' à '+b.time.replac
   return `Bonjour ${n}, nous avons bien reçu votre demande : ${b.service}${w} (réf. ${b.ref}).`;};
 const ACTS={'en attente':[['confirmé','Confirmer','ok'],['annulé','Annuler','no']],'paiement à vérifier':[['payé','Paiement reçu','ok'],['annulé','Annuler','no']],
   'confirmé':[['terminé','Venu et payé','ok'],['annulé','Annuler','no']],'payé':[['terminé','Client venu','ok'],['annulé','Annuler','no']],
-  'paiement en cours':[['annulé','Annuler','no']],'terminé':[['*','Remettre en réservé','']],'annulé':[['*','Rétablir','']]};
+  'paiement en cours':[['annulé','Annuler','no']],'terminé':[['*','Remettre en cours','']],'annulé':[['*','Rétablir','']]};
 const back=b=>b.paidAt?'payé':b.channel==='carte'&&b.status==='annulé'?'paiement en cours':'confirmé';
 function card(b){
   const tel=String(b.tel||'').replace(/[^\d+]/g,'');const wa=tel.replace(/^\+/,'').replace(/^0/,'212');const hr=b.gift?'🎁':b.time?esc(b.time.replace(':','h')):'—';
@@ -221,7 +226,7 @@ function card(b){
   return `<div class="bk"><div class="ref">${hr}<small>${esc(b.ref)}</small></div>
     <div class="who"><b>${esc(b.name)}</b><small><a href="tel:${esc(tel)}">${esc(b.tel)}</a></small><a class="wa-l" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waMsg(b))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>${b.note?`<small class="cn">« ${esc(b.note)} »</small>`:''}</div>
     <div><b>${esc(b.service)}</b><small>${[b.duration,b.persons+(b.persons>1?' personnes':' personne'),b.title].filter(Boolean).map(esc).join(' · ')}</small><small>${b.gift?'Pour '+esc(b.giftName)+(b.giftMsg?' : « '+esc(b.giftMsg)+' »':''):b.date?esc(fday(b.date)):'Date à fixer'}</small><small>Reçue le ${got}</small></div>
-    <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span><small style="margin-top:6px">${b.channel==='whatsapp'?'Demande WhatsApp · paie sur place':b.channel==='equipe'?'Ajoutée par l’équipe · paie sur place':b.paidAt?'Payé en ligne'+(b.card?' · '+esc(b.card):''):'Paiement en ligne'}</small></div>
+    <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span><small style="margin-top:6px">${b.channel==='whatsapp'?'Demande WhatsApp · paiement sur place':b.channel==='equipe'?'Ajoutée par l’équipe · paiement sur place':b.paidAt?'Payé en ligne'+(b.card?' · '+esc(b.card):''):'Paiement en ligne'}</small></div>
     <div class="acts"><div class="r2 n${(ACTS[b.status]||[]).length+(['annulé','terminé'].includes(b.status)?0:1)}">${(ACTS[b.status]||[]).map(([t,l,c])=>`<button type="button" class="${c}" data-ref="${esc(b.ref)}" data-to="${esc(t==='*'?back(b):t)}">${l}</button>`).join('')}${['annulé','terminé'].includes(b.status)?'':`<button type="button" class="ed" data-ed="${esc(b.ref)}">Modifier</button>`}</div><input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" aria-label="Note interne" value="${esc(b.adminNote||'')}"></div></div>`;
 }
 function render(){
@@ -258,16 +263,16 @@ setInterval(()=>auto(290000),60000);document.addEventListener('visibilitychange'
 $('#rf').onclick=async()=>{try{const j=await api('GET');DATA=j.bookings;drawPay(j.manza,j.manzaInfo);render();toast('À jour ✓');}catch(e){oops(e);}};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['res','av','pay','acct'].forEach(t=>$('#tab-'+t).hidden=b.dataset.tab!==t);});
 let MZI=null;function drawPay(on,info){MZI=info;const st=$('#pz-state');$('#mz').classList.toggle('on',!!on);$('#mz span').textContent=on?'Paiement par carte actif':'Paiement par carte non connecté';
-  if(on){st.innerHTML='<span style="color:#8fd493">● Connecté.</span> Clé se terminant par <b>…'+esc(info.end)+'</b>'+(info.live?'':' (clé de test)')+'. Chaque réservation crée sa page de paiement et se confirme toute seule.<br><span style="color:var(--tx3)">Connexion verrouillée. Pour toute modification, contactez Aura Acquisition.</span>';$('#pz-form').hidden=true;}
+  if(on){st.innerHTML='<span style="color:#8fd493">● Connecté.</span> Clé se terminant par <b style="white-space:nowrap">…'+esc(info.end)+'</b>'+(info.live?'':' (clé de test)')+'. Chaque réservation crée sa page de paiement et se confirme toute seule.<br><span style="color:var(--tx3)">Connexion verrouillée. Pour toute modification, contactez Aura Acquisition.</span>';$('#pz-form').hidden=true;}
   else{st.innerHTML='<span style="color:#e89a8c">● Non connecté.</span> Collez la clé API Manza d’Amarok pour activer le paiement par carte. <b>Attention : la connexion se fait une seule fois, elle est ensuite verrouillée.</b>';$('#pz-form').hidden=false;}}
 $('#pz-go').onclick=async()=>{const k=$('#pz-key').value.trim();$('#pz-err').textContent='';if(!k)return;if(!confirm('Connecter cette clé ? Elle sera verrouillée et ne pourra plus être modifiée depuis le tableau de bord.'))return;$('#pz-go').disabled=true;$('#pz-go').textContent='Vérification…';
   try{const r=await fetch('/api/admin',{method:'POST',headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:JSON.stringify({manzaKey:k})});const j=await r.json();
     if(!r.ok)$('#pz-err').textContent=j.error||'Erreur.';else{$('#pz-key').value='';drawPay(true,j.manzaInfo);}}catch(e){$('#pz-err').textContent='Connexion impossible, réessayez.';}
   $('#pz-go').disabled=false;$('#pz-go').textContent='Connecter';};
 const HRS=[];for(let m=6*60;m<=24*60;m+=30)HRS.push(`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`.replace('24:00','23:59'));
-const WD=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+const hh=h=>h==='23:59'?'Minuit':h.replace(':','h');const WD=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 function fillCfg(){if(!CFG)return;$('#c-cap').value=CFG.capacity;
-  $('#c-open').innerHTML=HRS.map(h=>`<option ${h===CFG.open?'selected':''}>${h}</option>`).join('');$('#c-close').innerHTML=HRS.map(h=>`<option ${h===CFG.close?'selected':''}>${h}</option>`).join('');
+  $('#c-open').innerHTML=HRS.map(h=>`<option value="${h}" ${h===CFG.open?'selected':''}>${hh(h)}</option>`).join('');$('#c-close').innerHTML=HRS.map(h=>`<option value="${h}" ${h===CFG.close?'selected':''}>${hh(h)}</option>`).join('');
   $('#c-lead').value=String(CFG.leadMin);
   $('#c-wk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}" ${CFG.weeklyClosed.includes(d)?'':'checked'}>${WD[d]}</label>`).join('');
   drawDays();drawSlots();warnCfg();liveCheck();}
@@ -295,7 +300,7 @@ $('#out').onclick=async()=>{try{await acct({op:'logout'},KEY)}catch(e){}setKey('
 $('#csv').onclick=()=>{const cols=[['Référence','ref'],['Statut','status'],['Jour','date'],['Heure','time'],['Nom','name'],['Téléphone',b=>String(b.tel||'').replace(/^\+/,'00')],['Soin','service'],['Durée','duration'],['Personnes','persons'],['Prix total (DH)','total'],['Type',b=>b.channel==='carte'?'Carte':b.channel==='equipe'?'Équipe':'WhatsApp'],['Payé le',b=>(b.paidAt||'').slice(0,10)],['Bon cadeau pour','giftName'],['Message du client','note'],['Note interne','adminNote'],['Reçue le',b=>new Date(b.createdAt).toLocaleString('fr-FR')]];
   const cell=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
   const csv=[cols.map(c=>cell(c[0])).join(';'),...DATA.map(b=>cols.map(c=>cell(typeof c[1]==='function'?c[1](b):b[c[1]])).join(';'))].join('\r\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reservations-amarok-'+today()+'.csv';a.click();toast(DATA.length+' réservations exportées ✓');};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='reservations-amarok-'+today()+'.csv';a.click();toast(DATA.length+(DATA.length>1?' réservations exportées ✓':' réservation exportée ✓'));};
 // ---------- add / edit a booking ----------
 let ED=null,LAST='';const CAT=window.CATALOG||{},OPT={};for(const c of Object.values(CAT))for(const o of c.opts)OPT[c.name+' – '+o.dur]={name:c.name,dur:o.dur,price:o.price};
 $('#d-list').innerHTML=Object.keys(OPT).map(k=>`<option value="${esc(k)}">${dh(OPT[k].price)}</option>`).join('');
@@ -304,7 +309,7 @@ const unit=()=>{const n=$('#d-svc').value.trim(),d=$('#d-dur').value;return (OPT
 const price=()=>{const u=unit();if(u&&!$('#d-total').disabled)$('#d-total').value=u*(+$('#d-nb').value||1);};
 $('#d-svc').addEventListener('input',()=>{const o=OPT[$('#d-svc').value];if(o){$('#d-svc').value=o.name;$('#d-dur').value=o.dur;price();}});$('#d-dur').onchange=price;$('#d-nb').onchange=price;
 function openD(b){ED=b;LAST='';const paid=!!(b&&b.paidAt),g=!!(b&&b.gift);$('#dg').classList.toggle('gift',g);$('#dg-t').textContent=b?'Modifier la réservation':'Ajouter une réservation';
-  $('#dg-p').textContent=b?b.ref+(paid?' · déjà payée en ligne : le soin et le prix ne changent pas.':''):'Client au téléphone ou sur place. L’heure sera bloquée sur le site.';
+  $('#dg-p').textContent=b?b.ref+(paid?' · déjà payée en ligne\u00a0: le soin et le prix ne changent pas.':''):'Client au téléphone ou sur place. L’heure sera bloquée sur le site.';
   const hs=HRS.filter(h=>h!=='23:59');$('#d-time').innerHTML='<option value="">—</option>'+(b&&b.time&&!hs.includes(b.time)?[b.time,...hs]:hs).map(h=>`<option value="${h}">${h.replace(':','h')}</option>`).join('');
   const dur=(b&&b.duration)||'1 h';if(![...$('#d-dur').options].some(o=>o.value===dur))$('#d-dur').add(new Option(dur,dur));
   const v={name:b?b.name:'',tel:b?b.tel:'',svc:b?b.service:'',dur,nb:b?b.persons:1,date:b?b.date:today(),time:b?b.time:'',total:b&&b.total!=null?b.total:'',note:b?b.note:''};
