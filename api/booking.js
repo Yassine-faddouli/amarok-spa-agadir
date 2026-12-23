@@ -34,6 +34,7 @@ export default async function handler(req, res) {
         history: [{ at: new Date().toISOString(), status: channel === 'carte' ? 'paiement en cours' : 'en attente', by: 'client · ' + channel }]
       };
       booking.total = booking.price ? booking.price * booking.persons : null;
+      if (channel === 'carte' && !gift && !(booking.date && booking.time)) return res.status(400).json({ error: 'Choisissez un jour et une heure.' });
       const slot = !gift && booking.date && booking.time;
       if (slot) await sweepPaid(await all(), true);
       // check and save in one step, so two clients can never take the same last place
