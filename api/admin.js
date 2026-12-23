@@ -1,4 +1,4 @@
-import { all, load, save, STATUSES, clean, getConfig, setConfig, sweepPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
+import { all, update, STATUSES, clean, getConfig, setConfig, sweepPaid, manzaOn, manzaKey, manzaFromEnv, setManzaKey, testManzaKey, DEFAULT_CFG } from './_store.js';
 import { checkKey } from './_auth.js';
 const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null, hm = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
 export default async function handler(req, res) {
@@ -48,11 +48,11 @@ export default async function handler(req, res) {
         if (new Set(next.weeklyClosed).size === 7 || next.close <= next.open) return res.status(400).json({ error: 'Il faut au moins un jour ouvert et une heure de fermeture après l’ouverture.' });
         return res.status(200).json({ config: await setConfig(next) });
       }
-      const bk = await load(clean(body.ref, 20));
+      const bk = await update(clean(body.ref, 20), b => {
+        if (body.status && STATUSES.includes(body.status) && body.status !== b.status) { b.status = body.status; b.history.push({ at: new Date().toISOString(), status: body.status, by: 'admin' }); }
+        if (body.adminNote !== undefined) b.adminNote = clean(body.adminNote, 600);
+      });
       if (!bk) return res.status(404).json({ error: 'not found' });
-      if (body.status && STATUSES.includes(body.status) && body.status !== bk.status) { bk.status = body.status; bk.history.push({ at: new Date().toISOString(), status: body.status, by: 'admin' }); }
-      if (body.adminNote !== undefined) bk.adminNote = clean(body.adminNote, 600);
-      await save(bk);
       return res.status(200).json({ booking: bk });
     }
     return res.status(405).json({ error: 'method' });

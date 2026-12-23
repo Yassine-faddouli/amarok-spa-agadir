@@ -1,4 +1,4 @@
-import { save, load, clean, all, sweepPaid, getConfig, freeSlots, durMin, manzaOn, createCheckout, refreshPaid } from './_store.js';
+import { load, clean, all, mutate, update, cfgOf, sweepPaid, freeSlots, durMin, manzaOn, createCheckout, refreshPaid } from './_store.js';
 import { PRICES } from './_catalog.js';
 import { randomBytes } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
@@ -34,30 +34,39 @@ export default async function handler(req, res) {
         history: [{ at: new Date().toISOString(), status: channel === 'carte' ? 'paiement en cours' : 'en attente', by: 'client · ' + channel }]
       };
       booking.total = booking.price ? booking.price * booking.persons : null;
-      // the slot must still be free
-      if (!gift && booking.date && booking.time) {
-        // a client who retries is not blocked by his own unpaid attempt
-        const others = (await sweepPaid(await all(), true)).filter(x => !(x.status === 'paiement en cours' && x.tel === tel && x.date === booking.date));
-        const free = freeSlots(await getConfig(), others, durMin(booking.duration), booking.persons, booking.date, 1)[booking.date] || [];
-        if (!free.includes(booking.time)) return res.status(409).json({ error: 'Ce créneau vient d’être pris. Choisissez une autre heure.', code: 'slot' });
-      }
-      await save(booking);
+      const slot = !gift && booking.date && booking.time;
+      if (slot) await sweepPaid(await all(), true);
+      // check and save in one step, so two clients can never take the same last place
+      let refuse = null;
+      await mutate(d => {
+        refuse = null;
+        const hour = d.bookings.filter(x => x.tel === tel && Date.now() - Date.parse(x.createdAt) < 3600e3).length;
+        if (hour >= 8) { refuse = [429, { error: 'Trop de demandes avec ce numéro. Réessayez plus tard ou écrivez-nous sur WhatsApp.' }]; return false; }
+        if (slot) {
+          // a client who retries is not blocked by his own unpaid attempt
+          const others = d.bookings.filter(x => !(x.status === 'paiement en cours' && x.tel === tel && x.date === booking.date));
+          const free = freeSlots(cfgOf(d), others, durMin(booking.duration), booking.persons, booking.date, 1)[booking.date] || [];
+          if (!free.includes(booking.time)) { refuse = [409, { error: 'Ce créneau vient d’être pris. Choisissez une autre heure.', code: 'slot' }]; return false; }
+        }
+        d.bookings.push(booking);
+      });
+      if (refuse) return res.status(refuse[0]).json(refuse[1]);
       if (channel === 'carte' && booking.total && await manzaOn()) {
         const origin = `https://${req.headers['x-forwarded-host'] || req.headers.host}`;
         try {
           const s = await createCheckout(booking, origin);
-          booking.sessionId = s.id; booking.checkoutUrl = s.url; await save(booking);
+          await update(booking.ref, x => { x.sessionId = s.id; x.checkoutUrl = s.url; });
           return res.status(200).json({ ref: booking.ref, checkoutUrl: s.url });
-        } catch (e) { console.error(e); booking.status = 'annulé'; booking.history.push({ at: new Date().toISOString(), status: 'annulé', by: 'erreur Manza' }); await save(booking); return res.status(502).json({ error: 'Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.' }); }
+        } catch (e) { console.error(e); await update(booking.ref, x => { x.status = 'annulé'; x.history.push({ at: new Date().toISOString(), status: 'annulé', by: 'erreur Manza' }); }); return res.status(502).json({ error: 'Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.' }); }
       }
       return res.status(200).json({ ref: booking.ref });
     }
     if (b.action === 'return') {
-      const bk = await load(clean(b.ref, 20).toUpperCase());
+      let bk = await load(clean(b.ref, 20).toUpperCase());
       if (!bk) return res.status(404).json({ error: 'not found' });
-      if (bk.sessionId) await refreshPaid(bk);
+      if (bk.sessionId) bk = await refreshPaid(bk);
       else if (bk.status === 'paiement en cours' && !(await manzaOn())) { // manual-link fallback
-        bk.status = 'paiement à vérifier'; bk.returnedAt = new Date().toISOString(); bk.history.push({ at: bk.returnedAt, status: bk.status, by: 'client' }); await save(bk);
+        bk = await update(bk.ref, x => { x.status = 'paiement à vérifier'; x.returnedAt = new Date().toISOString(); x.history.push({ at: x.returnedAt, status: x.status, by: 'client' }); });
       }
       return res.status(200).json(pub(bk));
     }

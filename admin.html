@@ -197,8 +197,10 @@ $('#list').addEventListener('click',async e=>{const x=e.target.closest('button[d
   if(to==='annulé'&&!confirm(b.paidAt?'Annuler la réservation de '+b.name+' ? Elle est déjà payée : le remboursement se fait dans Manza, pas ici.':'Annuler la réservation de '+b.name+' ?'))return;
   x.disabled=true;try{const j=await api('POST',{ref:b.ref,status:to});Object.assign(b,j.booking);render();toast(to==='annulé'?'Réservation annulée':to==='confirmé'?'Confirmée ✓ Pensez à prévenir le client sur WhatsApp.':'Enregistré ✓');}catch(z){x.disabled=false;toast('Erreur, réessayez.');}});
 $('#list').addEventListener('change',async e=>{const n=e.target.closest('input[data-note]');if(!n)return;try{await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;toast('Note enregistrée ✓');}catch(x){toast('Erreur, réessayez.');}});
-// new bookings appear by themselves; never while someone is typing a note
-setInterval(async()=>{if($('#app').hidden||document.hidden||document.activeElement?.closest?.('#list'))return;try{const j=await api('GET');const k=DATA.length;DATA=j.bookings;render();if(DATA.length>k)toast('Nouvelle réservation reçue');}catch(e){}},60000);
+// new bookings appear by themselves: every 10 min, and when the page is opened again; never while a note is being typed
+let LASTR=Date.now();async function auto(min){if(!KEY||$('#app').hidden||document.hidden||Date.now()-LASTR<min||document.activeElement?.closest?.('#list'))return;LASTR=Date.now();
+  try{const j=await api('GET');const k=DATA.length;DATA=j.bookings;render();if(DATA.length>k)toast('Nouvelle réservation reçue');}catch(e){}}
+setInterval(()=>auto(590000),60000);document.addEventListener('visibilitychange',()=>auto(60000));
 $('#rf').onclick=async()=>{try{const j=await api('GET');DATA=j.bookings;drawPay(j.manza,j.manzaInfo);render();toast('À jour ✓');}catch(e){toast('Erreur, réessayez.');}};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['res','av','pay','acct'].forEach(t=>$('#tab-'+t).hidden=b.dataset.tab!==t);});
 let MZI=null;function drawPay(on,info){MZI=info;const st=$('#pz-state');$('#mz').classList.toggle('on',!!on);$('#mz span').textContent=on?'Paiement par carte actif':'Paiement par carte non connecté';
@@ -228,7 +230,7 @@ function warnCfg(){const n=document.querySelectorAll('#c-wk input:checked').leng
   const m=!n?'Attention : tous les jours sont fermés. Aucun client ne peut réserver. Cochez les jours ouverts, puis enregistrez.':c<=o?'Attention : l’heure de fermeture doit être après l’heure d’ouverture. Aucun client ne peut réserver.':'';$('#c-warn').textContent=m;return m;}
 ['c-wk','c-open','c-close'].forEach(i=>$('#'+i).addEventListener('change',warnCfg));
 // what clients see right now on the site
-async function liveCheck(){const el=$('#c-live');try{const j=await (await fetch('/api/slots?dur=1%20h',{cache:'no-store'})).json();const d=Object.keys(j.days).sort().find(k=>j.days[k].length);
+async function liveCheck(){const el=$('#c-live');try{const j=await (await fetch('/api/slots?dur=1%20h&fresh=1',{cache:'no-store'})).json();const d=Object.keys(j.days).sort().find(k=>j.days[k].length);
   el.className='live '+(d?'ok':'bad');el.textContent=d?'● Le site accepte les réservations. Prochaine heure libre : '+fday(d)+' à '+j.days[d][0].replace(':','h')+'.':'● Aucun client ne peut réserver en ce moment : aucune heure libre. Vérifiez les jours ouverts et les horaires, puis enregistrez.';}catch(e){el.className='live';el.textContent='';}}
 const dirty=()=>{$('#c-ok').className='saved dirty';$('#c-ok').textContent='Modifications non enregistrées';};
 $('#tab-av').addEventListener('change',e=>{if(e.target.id!=='c-day'&&e.target.id!=='c-bday')dirty();});

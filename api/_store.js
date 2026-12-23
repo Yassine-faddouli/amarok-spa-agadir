@@ -1,24 +1,60 @@
-import { put, get, list } from '@vercel/blob';
+import { put, get, list, BlobPreconditionFailedError } from '@vercel/blob';
 export const STATUSES = ['paiement en cours', 'paiement à vérifier', 'en attente', 'confirmé', 'payé', 'terminé', 'annulé'];
-const path = ref => `bookings/${ref}.json`;
-async function readJSON(p) {
-  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
+/* All bookings + settings live in ONE file (db.json). One read per request, one write per change, never a list():
+   the storage plan counts every operation. Writes are conditional (ETag), so two clients can't overwrite each other. */
+const DB = 'db.json';
+const PUT = { access: 'private', contentType: 'application/json', addRandomSuffix: false };
+// null = the file does not exist; any other failure throws (never mistake an outage for an empty agenda)
+async function readRaw(p) {
+  const r = await get(p, { access: 'private', useCache: false });
+  if (!r) return null;
+  if (r.statusCode !== 200) throw new Error('blob ' + r.statusCode);
+  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
 }
-const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
-export async function save(b) { await write(path(b.ref), b); return b; }
-export const load = ref => readJSON(path(ref));
-export async function all() {
-  const out = []; let cursor; let more = true;
-  while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); out.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
-  const items = await Promise.all(out.map(x => readJSON(x.pathname)));
-  return items.filter(Boolean).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+async function readJSON(p) { const r = await readRaw(p); return r && r.data; }
+const write = (p, o) => put(p, JSON.stringify(o), { ...PUT, allowOverwrite: true });
+// first run only: gather the old one-file-per-booking data
+async function migrate() {
+  const files = []; let cursor, more = true;
+  while (more) { const p = await list({ prefix: 'bookings/', cursor, limit: 1000 }); files.push(...p.blobs); cursor = p.cursor; more = p.hasMore; }
+  const bookings = (await Promise.all(files.map(x => readJSON(x.pathname)))).filter(Boolean);
+  const db = { bookings, config: await readJSON('config/availability.json') || {} };
+  try { await put(DB, JSON.stringify(db), PUT); } catch (e) { const r = await readRaw(DB); if (r) return r; throw e; }
+  return readRaw(DB);
+}
+let MEM = null, MEM_AT = 0;
+const readDB = async () => { const r = await readRaw(DB) || await migrate(); MEM = r.data; MEM_AT = Date.now(); return r; };
+// maxAge (ms): a recent copy is good enough to draw a calendar; bookings are always checked on fresh data
+export async function db(maxAge = 0) { return maxAge && MEM && Date.now() - MEM_AT < maxAge ? MEM : (await readDB()).data; }
+// change(data) edits the data; return false to write nothing. Re-run on fresh data if someone else wrote first.
+export async function mutate(change) {
+  for (let n = 0; n < 10; n++) {
+    const { data, etag } = await readDB();
+    const out = await change(data);
+    if (out === false) return false;
+    const day = new Date().toISOString().slice(0, 10), bak = data.backupDay !== day; data.backupDay = day;
+    try { await put(DB, JSON.stringify(data), { ...PUT, ifMatch: etag }); }
+    catch (e) { MEM = null; if (!(e instanceof BlobPreconditionFailedError)) throw e; await new Promise(r => setTimeout(r, 40 + Math.random() * 120 * (n + 1))); continue; }
+    MEM = data; MEM_AT = Date.now();
+    if (bak) await write(`backup/${day}.json`, data).catch(e => console.error('backup', e));
+    return out;
+  }
+  throw new Error('busy');
+}
+export const sorted = l => [...l].sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+export const all = async maxAge => sorted((await db(maxAge)).bookings);
+export const load = async ref => (await db()).bookings.find(b => b.ref === ref) || null;
+export async function update(ref, change) {
+  const r = await mutate(d => { const b = d.bookings.find(x => x.ref === ref); return b && change(b) !== false ? b : false; });
+  return r || load(ref);
 }
 export const clean = (v, n = 200) => String(v ?? '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
 
 /* ---------- availability ---------- */
 export const DEFAULT_CFG = { capacity: 3, open: '08:00', close: '23:00', step: 30, leadMin: 60, daysAhead: 60, weeklyClosed: [], closedDays: [], blocked: {} };
-export async function getConfig() { return { ...DEFAULT_CFG, ...(await readJSON('config/availability.json') || {}) }; }
-export async function setConfig(c) { await write('config/availability.json', c); return c; }
+export const cfgOf = d => ({ ...DEFAULT_CFG, ...(d.config || {}) });
+export const getConfig = async () => cfgOf(await db());
+export async function setConfig(c) { await mutate(d => { d.config = c; }); return c; }
 export const HOLD_MIN = 20; // an unpaid card booking holds its slot this long
 export const toMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + (m || 0); };
 export const durMin = d => { const s = String(d || '').toLowerCase(); let m = 0; const h = s.match(/(\d+)\s*h/); const mi = s.match(/(\d+)\s*min/); if (h) m += +h[1] * 60; if (mi) m += +mi[1]; return m || 60; };
@@ -68,7 +104,7 @@ const MZ = () => (process.env.MANZA_BASE_URL || 'https://ma.manza.finance').repl
 let KEY = null, KEY_AT = 0;
 export async function manzaKey(fresh) {
   if (process.env.MANZA_API_KEY) return process.env.MANZA_API_KEY;
-  if (!fresh && KEY_AT && Date.now() - KEY_AT < 60000) return KEY;
+  if (!fresh && KEY_AT && Date.now() - KEY_AT < (KEY ? 600000 : 60000)) return KEY;
   const c = await readJSON('secret/manza.json'); KEY = c && c.key || null; KEY_AT = Date.now(); return KEY;
 }
 export async function setManzaKey(key) { await write('secret/manza.json', { key: key || null, at: new Date().toISOString() }); KEY = key || null; KEY_AT = Date.now(); ACC = null; }
@@ -124,21 +160,24 @@ export async function checkoutPaid(id) {
   const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /succe|paid|complete|clear|settl/i.test(s.transaction.status || ''));
   return { paid, status: s.status, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
 }
-// refresh an unpaid card booking against Manza
+// ask Manza about a card booking that is not paid yet (also one cancelled by staff: money received must never be invisible)
+const unpaid = b => b.sessionId && !b.paidAt && ['paiement en cours', 'annulé'].includes(b.status);
 export async function refreshPaid(bk) {
-  if (!bk || !bk.sessionId || bk.status !== 'paiement en cours' || !(await manzaOn())) return false;
+  if (!bk || !unpaid(bk) || !(await manzaOn())) return bk;
   try {
     const r = await checkoutPaid(bk.sessionId);
-    if (r.paid) { bk.status = 'payé'; bk.paidAt = new Date().toISOString(); bk.card = r.card; bk.history.push({ at: bk.paidAt, status: 'payé', by: 'Manza' }); await save(bk); return true; }
+    if (r.paid) return Object.assign(bk, await update(bk.ref, b => {
+      if (b.paidAt) return false;
+      b.status = 'payé'; b.paidAt = new Date().toISOString(); b.card = r.card; b.history.push({ at: b.paidAt, status: 'payé', by: 'Manza' });
+    }));
   } catch (e) { console.error(e); }
-  return false;
+  return bk;
 }
-
-// Clients who paid but closed the page before coming back: ask Manza about every recent unpaid card booking.
+// clients who paid but closed the page before coming back
 let SWEPT = 0;
 export async function sweepPaid(bookings, force) {
   if (!force && Date.now() - SWEPT < 45000) return bookings;
   SWEPT = Date.now();
-  await Promise.all(bookings.filter(b => b.status === 'paiement en cours' && b.sessionId && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3).map(refreshPaid));
+  for (const b of bookings.filter(b => unpaid(b) && Date.now() - Date.parse(b.createdAt) < 48 * 3600e3)) await refreshPaid(b);
   return bookings;
 }

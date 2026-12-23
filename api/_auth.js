@@ -4,9 +4,8 @@ import { put, get } from '@vercel/blob';
 import { timingSafeEqual, scryptSync, randomBytes, createHash } from 'node:crypto';
 
 const P = 'secret/admin.json', R = 'secret/reset.json';
-async function readJSON(p) {
-  try { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; } catch { return null; }
-}
+// null only when the file does not exist; an outage throws (it must never bring back the demo password)
+async function readJSON(p) { const r = await get(p, { access: 'private', useCache: false }); return r && r.statusCode === 200 ? JSON.parse(await new Response(r.stream).text()) : null; }
 const write = (p, o) => put(p, JSON.stringify(o), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true });
 const eq = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && timingSafeEqual(a, b); };
 const hashPw = (pw, salt) => scryptSync(String(pw), salt, 32).toString('hex');
@@ -14,7 +13,7 @@ const sha = t => createHash('sha256').update(String(t)).digest('hex');
 
 let CACHE = null, AT = 0;
 export async function account(fresh) {
-  if (!fresh && AT && Date.now() - AT < 15000) return CACHE;
+  if (!fresh && AT && Date.now() - AT < 300000) return CACHE;
   CACHE = (await readJSON(P)) || {}; AT = Date.now(); return CACHE;
 }
 async function saveAccount(a) { await write(P, a); CACHE = a; AT = Date.now(); }
@@ -22,8 +21,13 @@ async function saveAccount(a) { await write(P, a); CACHE = a; AT = Date.now(); }
 export const configured = async () => !!((await account()).hash || process.env.ADMIN_KEY);
 export async function checkKey(k) {
   k = String(k || ''); if (!k) return false;
-  const a = await account();
-  if (a.hash && a.salt) return eq(hashPw(k, a.salt), a.hash);
+  let a = await account();
+  if (a.hash && a.salt) {
+    if (eq(hashPw(k, a.salt), a.hash)) return true;
+    if (Date.now() - AT < 10000) return false;
+    a = await account(true); // password may have just been changed
+    return !!a.hash && eq(hashPw(k, a.salt), a.hash);
+  }
   return !!process.env.ADMIN_KEY && eq(k, process.env.ADMIN_KEY);
 }
 export const pwOk = pw => typeof pw === 'string' && pw.length >= 8 && pw.length <= 200;
