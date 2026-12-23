@@ -814,4 +814,42 @@ footer li{margin-bottom:0}footer li a{display:inline-block;padding:7px 0}footer 
 .ty.unpaid .ty-check{position:relative}.ty.unpaid .ty-check:after{content:"!";position:absolute;inset:0;display:grid;place-items:center;font:400 40px/1 var(--head);color:#e89a8c}
 @media (max-width:640px){footer .copy{padding-bottom:84px}}
 
+/* language button */
+.lng{position:relative;flex:none}.lng-b{display:inline-flex;align-items:center;gap:7px;height:46px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);color:var(--tx);font:500 12.5px/1 var(--body);letter-spacing:.08em;cursor:pointer;background:none;transition:border-color .2s}
+.lng-b:hover,.lng.open .lng-b{border-color:var(--gold)}.lng-b svg{width:17px;height:17px;flex:none;color:var(--gold2)}
+.lng-m{position:absolute;top:calc(100% + 10px);right:0;min-width:170px;padding:8px;border-radius:18px;background:rgba(32,27,23,.98);border:1px solid var(--line2);box-shadow:0 30px 70px rgba(0,0,0,.5);opacity:0;visibility:hidden;transform:translateY(-6px);transition:.2s;z-index:130}
+.lng.open .lng-m{opacity:1;visibility:visible;transform:none}
+.lng-m a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-size:15px;color:var(--tx)}.lng-m a:hover{background:rgba(198,162,100,.08)}.lng-m a.on{color:var(--gold2);background:rgba(198,162,100,.1)}
+@media (max-width:640px){.h-cta{gap:8px}.lng-b{padding:0 12px}}
+@media (min-width:641px) and (max-height:820px){.hero .in{padding-top:104px;padding-bottom:88px}.hero h1{font-size:clamp(42px,min(6.6vw,10vh),92px);margin:16px 0 14px}.hero .btns{margin-top:22px}}
+/* ================= HERO: photo on one side, text on calm ground ================= */
+.hero,.hero .in{height:auto;min-height:0}
+.hero{display:grid;min-height:max(620px,min(100vh,940px));min-height:max(620px,min(100svh,940px));background:var(--bg)}
+.hero:after{display:none}.hero:before{opacity:.04}
+.shots{position:absolute;top:0;bottom:0;right:0;left:40%;overflow:hidden;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.16) 12%,rgba(0,0,0,.7) 34%,#000 56%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.16) 12%,rgba(0,0,0,.7) 34%,#000 56%)}
+.shots:after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(15,12,10,.72) 0%,rgba(15,12,10,.12) 26%,rgba(15,12,10,0) 60%,rgba(20,16,13,.7) 100%)}
+.shots .slide{z-index:1}
+.hero .in{z-index:2;width:100%;max-width:1360px;margin:0 auto;padding:128px 40px 132px;align-items:flex-start;justify-content:center;text-align:left;align-self:center}
+.hero h1{font-size:clamp(44px,4.5vw,74px);line-height:1.1;margin:24px 0 20px;max-width:none;letter-spacing:-.01em}
+.hero h1 em{display:inline;white-space:nowrap}
+.hero p{font-size:18px;line-height:1.65;max-width:470px;margin:0;color:rgba(243,236,224,.82);text-wrap:pretty}
+.hero .btns{margin-top:34px;justify-content:flex-start}
+.hero .rating{margin:0;padding:9px 16px;border:1px solid var(--line2);border-radius:999px;background:rgba(26,22,19,.55)}
+.hero .dots{left:auto;right:40px;bottom:98px;transform:none;margin:0 0 -19px}
+@media (min-width:641px){.hero .btns .btn{padding-left:28px;padding-right:28px}}
+@media (min-width:641px) and (max-height:760px){.hero .in{padding-top:112px;padding-bottom:104px}.hero h1{font-size:clamp(42px,4.1vw,62px);margin:18px 0 14px}.hero .btns{margin-top:24px}}
+@media (max-width:900px){
+  .hero{display:block;min-height:0}
+  .shots{left:0;bottom:auto;height:50vh;height:50svh;max-height:440px;min-height:300px;-webkit-mask-image:linear-gradient(180deg,#000 52%,rgba(0,0,0,.3) 84%,transparent 100%);mask-image:linear-gradient(180deg,#000 52%,rgba(0,0,0,.3) 84%,transparent 100%)}
+  .shots:after{background:linear-gradient(180deg,rgba(15,12,10,.7) 0%,rgba(15,12,10,0) 40%)}
+  .hero .in{min-height:0;padding:min(41svh,360px) 20px 30px}
+  .hero h1{font-size:clamp(31px,10.6vw,58px);margin:18px 0 12px}
+  .hero p{font-size:16px;line-height:1.6;max-width:none}
+  .hero .btns{margin-top:24px}
+  .hero .dots{display:none}
+  .hero-info{position:static;background:none;backdrop-filter:none}
+}
+@media (max-width:1600px){.h-cta .status{display:none}}
+.h-cta .status{display:none!important}@media (max-width:345px){.qb .btn{font-size:10.1px;letter-spacing:-.01em}}
+
 .js:not(.ld) .slide:nth-child(n+2),.js:not(.ld) .except>.bg{background-image:none!important}

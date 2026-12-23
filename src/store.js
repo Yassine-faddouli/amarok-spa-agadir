@@ -139,11 +139,11 @@ export async function testManzaKey(key, origin) {
   return { ok: true, account };
 }
 export async function createCheckout(b, origin) {
-  const m = await kvGet('manza');
+  const m = await kvGet('manza'), L = b.lang && b.lang !== 'fr' ? '/' + b.lang : '';
   const body = {
     account_id: m.account, amount: Number(b.total).toFixed(2),
-    success_url: `${origin}/merci/?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/payer/?s=${encodeURIComponent(b.serviceId)}${b.gift ? '&gift=1' : ''}&annule=${b.ref}`,
+    success_url: `${origin}${L}/merci/?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${origin}${L}/payer/?s=${encodeURIComponent(b.serviceId)}${b.gift ? '&gift=1' : ''}&annule=${b.ref}`,
     description: `${b.service} – ${b.duration} – ${b.persons} pers. – réf. ${b.ref}`.slice(0, 250),
     metadata: Object.fromEntries(Object.entries({ ref: b.ref, client: b.name, date: b.date, time: b.time }).filter(x => x[1])), expires_at: expiry()
   };

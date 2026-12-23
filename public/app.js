@@ -1,5 +1,5 @@
 {
-const WA='212661668427';
+const WA='212661668427',root=document.documentElement,TR=s=>(window.L10N&&window.L10N[s])||s;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 
 // header shadow + mobile bar + reveal
@@ -15,6 +15,12 @@ const mnav=$('.mnav'),scrim=$('.scrim');
 const bg=$('.burger');function nav(o){if(!mnav||mnav.classList.contains('open')===o)return;mnav.classList.toggle('open',o);scrim&&scrim.classList.toggle('open',o);if(bg){bg.setAttribute('aria-expanded',o);setTimeout(()=>(o?$('[data-close]',mnav):bg).focus({preventScroll:true}),60);}}
 $('.burger')&&($('.burger').onclick=()=>nav(true));$$('[data-close]').forEach(b=>b.onclick=()=>nav(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')nav(false)});
+
+// languages: same page, same choices
+$$('.lng').forEach(l=>{const b=$('.lng-b',l),set=o=>{l.classList.toggle('open',o);b.setAttribute('aria-expanded',o);};
+  $$('a',l).forEach(a=>{a.dataset.u=a.getAttribute('href');});
+  b.onclick=()=>{$$('a',l).forEach(a=>a.setAttribute('href',a.dataset.u+location.search+location.hash));set(!l.classList.contains('open'));};
+  document.addEventListener('click',e=>{if(!l.contains(e.target))set(false);});addEventListener('keydown',e=>{if(e.key==='Escape')set(false);});});
 
 // hero slideshow
 const slides=$$('.slide'),dots=$$('.dots button');let si=0,timer;
@@ -58,8 +64,8 @@ const fr=d=>d?new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',da
 // booking helpers: save first (dashboard), then WhatsApp or card
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 async function saveBooking(p){try{const c=new AbortController();const tm=setTimeout(()=>c.abort(),15000);
-  const r=await fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',...p}),signal:c.signal});clearTimeout(tm);
-  const j=await r.json();if(r.ok&&j.ref)return {ref:j.ref};return {error:j.error||'Erreur, réessayez.',slot:j.code==='slot'};}catch(e){return {error:'Connexion impossible, réessayez.'};}}
+  const r=await fetch('/api/booking',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',lang:root.lang,...p}),signal:c.signal});clearTimeout(tm);
+  const j=await r.json();if(r.ok&&j.ref)return {ref:j.ref};return {error:TR(j.error)||'Erreur, réessayez.',slot:j.code==='slot'};}catch(e){return {error:'Connexion impossible, réessayez.'};}}
 function openWA(msg,form){const url='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);const fb=form&&$('.fb',form);if(fb){$('a',fb).href=url;fb.style.display='block';}
   if(matchMedia('(pointer:coarse)').matches){location.href=url;return;}send(msg,form);}
 const slugOf=sel=>{const o=sel&&sel.selectedOptions[0];return o?o.dataset.s||'':'';};
@@ -71,7 +77,7 @@ const rf=$('#resa');if(rf){
   const P=new URLSearchParams(location.search),q=P.get('soin'),qs0=P.get('s');{const s=$('#r-soin');const hit=qs0&&[...s.options].find(o=>o.dataset.s===qs0)||q&&[...s.options].find(o=>o.text===q);if(hit)s.value=hit.value;}
   const soin=$('#r-soin'),note=$('#r-cardnote'),payB=$('[data-ch=carte]',rf);
   const nbS=$('#r-nb');const rph=window.AmkPhone&&window.AmkPhone($('#r-tel'));const itemOf=()=>window.CATALOG&&window.CATALOG[slugOf(soin)];let di=0;const durOf=()=>{const c=itemOf();return c?(c.opts[di]||c.opts[0]).dur:'1 h';};
-  const drawDur=()=>{di=0;const c=itemOf(),w=$('#r-durs-w');w.hidden=!(c&&c.opts.length>1);$('#r-durs').innerHTML=w.hidden?'':c.opts.map((o,i)=>`<label><input type="radio" name="rdur" value="${i}" ${i?'':'checked'}><span>${o.dur} · ${o.price} DH</span></label>`).join('');};drawDur();
+  const drawDur=()=>{di=0;const c=itemOf(),w=$('#r-durs-w');w.hidden=!(c&&c.opts.length>1);$('#r-durs').innerHTML=w.hidden?'':c.opts.map((o,i)=>`<label><input type="radio" name="rdur" value="${i}" ${i?'':'checked'}><span>${o.lbl||o.dur} · ${o.price} DH</span></label>`).join('');};drawDur();
   const sync=()=>{const ok=!soin.value||canPay(soin);payB.hidden=!ok;note.hidden=ok;};
   // coming back from the card page: keep what was already typed
   try{const p=JSON.parse(sessionStorage.getItem('amk-prefill')||'null');if(p&&P.get('garde')){sessionStorage.removeItem('amk-prefill');const set=(id,v)=>{if(v)$(id).value=v;};set('#r-name',p.name);set('#r-tel',p.tel);set('#r-msg',p.note);set('#r-date',p.date);set('#r-time',p.time);if(p.persons)nbS.value=String(Math.min(+p.persons||1,6));const c=itemOf(),i=c?c.opts.findIndex(o=>o.dur===p.dur):-1;if(i>0){di=i;$$('#r-durs input')[i].checked=true;}}}catch(e){}
@@ -91,14 +97,13 @@ const rf=$('#resa');if(rf){
     const sv=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:itemOf()?durOf():''},persons:v('#r-nb'),name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
     busy(btn,false);
     if(sv.error){$('#r-err').textContent=sv.error;if(sv.slot&&rcal){rcal.refresh(true);rcal.flag();}return;}const ref=sv.ref;
-    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Civilité : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${itemOf()?itemOf().name+' ('+durOf()+' · '+(itemOf().opts[di]||itemOf().opts[0]).price+' DH)':soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
+    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Civilité : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${itemOf()?(itemOf().fr||itemOf().name)+' ('+durOf()+' · '+(itemOf().opts[di]||itemOf().opts[0]).price+' DH)':soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
     openWA(msg,rf);});}
 const cf=$('#contact');if(cf){cf.addEventListener('submit',e=>{e.preventDefault();if(!need(cf))return;const v=id=>$(id).value.trim();
   const msg=`Bonjour Amarok Spa 👋\n${v('#c-msg')}\n\n— ${v('#c-name')}${v('#c-tel')?' · '+v('#c-tel'):''}`;send(msg,cf);});}
 $$('#year').forEach(y=>y.textContent=new Date().getFullYear());
 
 // ---------- v3 ----------
-const root=document.documentElement;
 // opening animation
 function ready(){root.classList.add('ready');reveal();}
 if(root.classList.contains('intro-on')){

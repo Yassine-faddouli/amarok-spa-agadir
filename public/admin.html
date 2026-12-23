@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico?v=721eca32" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=375d943c">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/work-sans.woff2?v=1dd49afc" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/playfair.woff2?v=e0c764a8" crossorigin>
-<link rel="stylesheet" href="/style.css?v=488bc375">
+<link rel="stylesheet" href="/style.css?v=05bbfbbb">
 <style>@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=1dd49afc) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=e0c764a8) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=54af24bd) format('woff2')}
@@ -193,7 +193,7 @@ dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:50}.
     </div></div>
   </main>
 </div>
-<script src="/catalog.js?v=e4f0837a"></script>
+<script src="/catalog.js?v=7d4f1568"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -216,7 +216,13 @@ const fday=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{weekday:'l
 try{KEY=localStorage.getItem('amk-admin')||''}catch(e){}
 async function api(method,body){const r=await fetch('/api/admin',{method,headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401){if(!$('#app').hidden){setKey('');$('#dg').open&&$('#dg').close();$('#app').hidden=true;$('#login').hidden=false;$('#le').textContent='Session terminée. Reconnectez-vous.';}throw new Error('auth');}if(!r.ok){const x=await r.json().catch(()=>({}));const e=new Error('server');e.msg=x.error;e.code=x.code;throw e;}const j=await r.json();return j.rest?{bookings:j.bookings,...j.rest}:j;}
 async function load(){try{const j=await api('GET');DATA=j.bookings;STATUSES=j.statuses;CFG=j.config;drawPay(j.manza,j.manzaInfo);fillCfg();$('#login').hidden=true;$('#app').hidden=false;render();$('#c-day').min=$('#c-bday').min=today();}catch(e){$('#login').hidden=false;$('#app').hidden=true;if(e.message==='auth'&&KEY)$('#le').textContent='Session terminée. Reconnectez-vous.';else if(e.message==='auth'){}else $('#le').textContent='Erreur serveur, réessayez.';}}
-const waMsg=b=>{const w=b.date?` le ${fday(b.date)}${b.time?' à '+b.time.replace(':','h'):''}`:'';const n=(b.name||'').split(' ')[0];
+const LNG={en:['Anglais','en-GB'],ar:['Arabe','ar-MA'],es:['Espagnol','es-ES'],de:['Allemand','de-DE']};
+const WM={en:{on:' on ',at:' at ',g:(n,b)=>`Hello ${n}, we are writing about your gift voucher ${b.service} (ref. ${b.ref}).`,x:(n,b,w)=>`Hello ${n}, your booking ${b.service}${w} (ref. ${b.ref}) has been cancelled.`,c:(n,b,w)=>`Hello ${n}, your booking is confirmed: ${b.service}${w}. Reference ${b.ref}. See you soon at Amarok Spa!`,r:(n,b,w)=>`Hello ${n}, we have received your request: ${b.service}${w} (ref. ${b.ref}).`},
+ es:{on:' el ',at:' a las ',g:(n,b)=>`Hola ${n}, le escribimos sobre su bono regalo ${b.service} (ref. ${b.ref}).`,x:(n,b,w)=>`Hola ${n}, su reserva ${b.service}${w} (ref. ${b.ref}) ha sido cancelada.`,c:(n,b,w)=>`Hola ${n}, su reserva está confirmada: ${b.service}${w}. Referencia ${b.ref}. ¡Hasta pronto en Amarok Spa!`,r:(n,b,w)=>`Hola ${n}, hemos recibido su solicitud: ${b.service}${w} (ref. ${b.ref}).`},
+ de:{on:' am ',at:' um ',g:(n,b)=>`Hallo ${n}, wir schreiben Ihnen wegen Ihres Gutscheins ${b.service} (Ref. ${b.ref}).`,x:(n,b,w)=>`Hallo ${n}, Ihre Buchung ${b.service}${w} (Ref. ${b.ref}) wurde storniert.`,c:(n,b,w)=>`Hallo ${n}, Ihre Buchung ist bestätigt: ${b.service}${w}. Referenz ${b.ref}. Bis bald im Amarok Spa!`,r:(n,b,w)=>`Hallo ${n}, wir haben Ihre Anfrage erhalten: ${b.service}${w} (Ref. ${b.ref}).`},
+ ar:{on:' يوم ',at:' على الساعة ',g:(n,b)=>`مرحبا ${n}، نتواصل معكم بخصوص قسيمة الهدية ${b.service} (المرجع ${b.ref}).`,x:(n,b,w)=>`مرحبا ${n}، تم إلغاء حجزكم ${b.service}${w} (المرجع ${b.ref}).`,c:(n,b,w)=>`مرحبا ${n}، تم تأكيد حجزكم: ${b.service}${w}. المرجع ${b.ref}. نتشرف باستقبالكم في Amarok Spa!`,r:(n,b,w)=>`مرحبا ${n}، توصلنا بطلبكم: ${b.service}${w} (المرجع ${b.ref}).`}};
+const waL=b=>{const m=WM[b.lang],n=(b.name||'').split(' ')[0],w=b.date?m.on+new Date(b.date+'T12:00').toLocaleDateString(LNG[b.lang][1],{weekday:'long',day:'numeric',month:'long'})+(b.time?m.at+b.time:''):'';return b.status==='annulé'?m.x(n,b,w):b.gift?m.g(n,b):['confirmé','payé'].includes(b.status)?m.c(n,b,w):m.r(n,b,w);};
+const waMsg=b=>{if(WM[b.lang])return waL(b);const w=b.date?` le ${fday(b.date)}${b.time?' à '+b.time.replace(':','h'):''}`:'';const n=(b.name||'').split(' ')[0];
   if(b.gift)return `Bonjour ${n}, nous vous écrivons au sujet de votre bon cadeau ${b.service} (réf. ${b.ref}).`;
   if(b.status==='annulé')return `Bonjour ${n}, votre réservation ${b.service}${w} (réf. ${b.ref}) est annulée.`;
   if(['confirmé','payé'].includes(b.status))return `Bonjour ${n}, votre réservation est confirmée : ${b.service}${w}. Référence ${b.ref}. À bientôt chez Amarok Spa !`;
@@ -229,7 +235,7 @@ function card(b){
   const tel=String(b.tel||'').replace(/[^\d+]/g,'');const wa=tel.replace(/^\+/,'').replace(/^0/,'212');const hr=b.gift?'🎁':b.time?esc(b.time.replace(':','h')):'—';
   const got=new Date(b.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
   return `<div class="bk"><div class="ref">${hr}<small>${esc(b.ref)}</small></div>
-    <div class="who"><b>${esc(b.name)}</b><small><a href="tel:${esc(tel)}">${esc(b.tel)}</a></small><a class="wa-l" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waMsg(b))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>${b.note?`<small class="cn">« ${esc(b.note)} »</small>`:''}</div>
+    <div class="who"><b>${esc(b.name)}</b><small><a href="tel:${esc(tel)}">${esc(b.tel)}</a></small><a class="wa-l" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waMsg(b))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>${LNG[b.lang]?`<small class="cn">Client : ${LNG[b.lang][0].toLowerCase()}</small>`:''}${b.note?`<small class="cn">« ${esc(b.note)} »</small>`:''}</div>
     <div><b>${esc(b.service)}</b><small>${[b.duration,b.persons+(b.persons>1?' personnes':' personne'),b.title].filter(Boolean).map(esc).join(' · ')}</small><small>${b.gift?'Pour '+esc(b.giftName)+(b.giftMsg?' : « '+esc(b.giftMsg)+' »':''):b.date?esc(fday(b.date)):'Date à fixer'}</small><small>Reçue le ${got}</small></div>
     <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span><small style="margin-top:6px">${b.channel==='whatsapp'?'Demande WhatsApp · paiement sur place':b.channel==='equipe'?'Ajoutée par l’équipe · paiement sur place':b.paidAt?'Payé en ligne'+(b.card?' · '+esc(b.card):''):'Paiement en ligne'}</small></div>
     <div class="acts"><div class="r2 n${(ACTS[b.status]||[]).length+(['annulé','terminé'].includes(b.status)?0:1)}">${(ACTS[b.status]||[]).map(([t,l,c])=>`<button type="button" class="${c}" data-ref="${esc(b.ref)}" data-to="${esc(t==='*'?back(b):t)}">${l}</button>`).join('')}${['annulé','terminé'].includes(b.status)?'':`<button type="button" class="ed" data-ed="${esc(b.ref)}">Modifier</button>`}</div><input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" aria-label="Note interne" value="${esc(b.adminNote||'')}"></div></div>`;

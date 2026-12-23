@@ -36,7 +36,7 @@ async function booking(b, ip, origin) {
   let dur = clean(it.dur, 30);
   if (!card && Object.hasOwn(PRICES, it.id)) { const o = PRICES[it.id].opts; if (!Object.hasOwn(o, dur)) dur = Object.keys(o)[0]; service = PRICES[it.id].name; price = o[dur]; }
   const persons = Math.min(Math.max(parseInt(b.persons) || 1, 1), 20);
-  const bk = { ref: newRef(), createdAt: at, channel: card ? 'carte' : 'whatsapp', title: clean(b.title, 20), status, service, serviceId: clean(it.id, 80), duration: dur, price, persons, name, tel: ph.number,
+  const bk = { ref: newRef(), createdAt: at, lang: ['en', 'ar', 'es', 'de'].includes(b.lang) ? b.lang : 'fr', channel: card ? 'carte' : 'whatsapp', title: clean(b.title, 20), status, service, serviceId: clean(it.id, 80), duration: dur, price, persons, name, tel: ph.number,
     date: gift ? '' : iso(b.date) || '', time: gift ? '' : hm(b.time) || '', note: clean(b.note, 600), gift, giftName: clean(b.giftName, 80), giftMsg: clean(b.giftMsg, 300), total: price ? price * persons : null, history: [{ at, status, by: 'client · ' + (card ? 'carte' : 'whatsapp') }] };
   if (await limited('tel:' + bk.tel, 8, 3600) || await limited('ip:' + ip, 40, 3600)) return [429, { error: 'Trop de demandes. Réessayez plus tard ou écrivez-nous sur WhatsApp.' }];
   const slot = !!(bk.date && bk.time);
