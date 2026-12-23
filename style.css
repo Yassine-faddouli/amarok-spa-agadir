@@ -749,4 +749,5 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 @media (max-width:640px){.gopt{padding-left:20px;padding-right:20px}
   .letter{padding-top:104px}.letter:before{left:22px;top:20px;font-size:110px}}
 /* laptop widths: no room for the opening-hours badge next to the button */
+.h-cta .status{flex:0 0 auto}
 @media (max-width:1480px){.h-cta .status{display:none}}

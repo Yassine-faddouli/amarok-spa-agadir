@@ -23,7 +23,7 @@ dots.forEach((d,k)=>d.onclick=()=>{go(k);auto();});if(slides.length){go(0);auto(
 // open status (Africa/Casablanca) — hours from site: every day 08:00–23:00
 const OPEN=8*60,CLOSE=23*60;
 function casa(){const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Casablanca',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date());const g=t=>p.find(x=>x.type===t).value;return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),m:(+g('hour')%24)*60+ +g('minute')};}
-function status(){const {m}=casa(),open=m>=OPEN&&m<CLOSE;$$('.dot').forEach(d=>d.classList.toggle('off',!open));$$('.openTxt').forEach(t=>t.textContent=open?(m>=CLOSE-30?'Ouvert · ferme bientôt (23h)':'Ouvert maintenant · jusqu’à 23h'):'Fermé · ouvre à 8h');}
+function status(){const {m}=casa(),open=m>=OPEN&&m<CLOSE;$$('.dot').forEach(d=>d.classList.toggle('off',!open));$$('.openTxt').forEach(t=>t.textContent=open?(m>=CLOSE-30?'Ouvert · ferme bientôt (23h)':'Ouvert · jusqu’à 23h'):'Fermé · ouvre à 8h');}
 status();setInterval(status,60000);
 const H=$('#hours');if(H){const {d}=casa();const N=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'];H.innerHTML=[1,2,3,4,5,6,0].map(i=>`<span class="${i===d?'today':''}">${N[i]}</span><span class="${i===d?'today':''}">08h – 23h</span>`).join('');}
 
