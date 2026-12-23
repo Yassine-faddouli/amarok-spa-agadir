@@ -20,7 +20,7 @@
       const bad = !ok && v && (show || touched);
       wrap.classList.toggle('bad', !!bad); inp.classList.toggle('err', !!bad);
       hint.className = 'tel-h' + (ok ? ' ok' : bad ? ' bad' : '');
-      hint.textContent = ok ? '✓ ' + p.formatInternational() : bad ? 'Numéro incorrect : vérifiez les chiffres et le pays.' : '';
+      hint.textContent = ok ? '✓ ' + p.formatInternational() : bad ? 'Numéro incorrect\u00a0: vérifiez les chiffres et le pays.' : '';
       return ok;
     }
     inp.addEventListener('input', () => check(false));

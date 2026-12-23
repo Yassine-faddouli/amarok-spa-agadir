@@ -76,7 +76,7 @@ const rf=$('#resa');if(rf){
     if(rcal&&(!$('#r-date').value||!$('#r-time').value)){need(rf);rcal.flag();$('#r-err').textContent='Choisissez un jour puis une heure dans le calendrier.';return;}
     if(!need(rf))return;
     const v=id=>$(id).value.trim();const tit=($('input[name=tit]:checked',rf)||{}).value||'';
-    if(rph?!rph.valid():v('#r-tel').replace(/\D/g,'').length<8){$('#r-tel').classList.add('err');$('#r-tel').focus();$('#r-err').textContent='Numéro de téléphone incorrect : vérifiez les chiffres et le pays.';return;}
+    if(rph?!rph.valid():v('#r-tel').replace(/\D/g,'').length<8){$('#r-tel').classList.add('err');$('#r-tel').focus();$('#r-err').textContent='Numéro de téléphone incorrect\u00a0: vérifiez les chiffres et le pays.';return;}
     const telV=rph?rph.e164():v('#r-tel'),telP=rph?rph.pretty():v('#r-tel');
     $('#r-err').textContent='';
     if(ch==='carte'&&canPay(soin)){toPay(soin,{name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),persons:v('#r-nb'),note:v('#r-msg')});return;}

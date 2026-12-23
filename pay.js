@@ -2,7 +2,7 @@
 const WA = '212661668427';
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dh = n => (n || n === 0) ? Number(n).toLocaleString('fr-FR') + ' Dh' : '—';
+const dh = n => (n || n === 0) ? Number(n).toLocaleString('fr-FR') + ' DH' : '—';
 const frDate = d => d ? new Date(d + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -36,14 +36,14 @@ if (form) {
     if (pre.persons) { const n = Math.min(Math.max(parseInt(pre.persons) || 1, 1), 10); if ([...pers.options].some(o => +o.value === n)) { pers.value = String(n); render(); } }
     sessionStorage.removeItem('amk-prefill'); } } catch (e) {}
   if (!gift && window.AmkCal) cal = window.AmkCal($('#p-cal'), { dateInput: $('#p-date'), timeInput: $('#p-time'), getDur: () => item.opts[opt].dur, getPersons: () => +pers.value || 1, onChange: (d, t) => { if (d && t) err(''); } });
-  if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Paiement non finalisé. Votre créneau reste bloqué 20 min : vous pouvez réessayer.'), 900);
+  if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Paiement non finalisé. Votre créneau reste bloqué 20 min\u00a0: vous pouvez réessayer.'), 900);
 
   const err = m => { $('#p-err').textContent = m || ''; };
   form.addEventListener('submit', async e => {
     e.preventDefault(); err('');
     const v = s => $(s).value.trim();
     for (const sel of (gift ? ['#p-gname', '#p-name', '#p-tel'] : ['#p-name', '#p-tel'])) { const el = $(sel); const bad = !el.value.trim(); el.classList.toggle('err', bad); if (bad) { el.focus(); return err('Merci de remplir les champs marqués *.'); } }
-    if (phone ? !phone.valid() : v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); $('#p-tel').focus(); return err('Numéro de téléphone incorrect : vérifiez les chiffres et le pays.'); }
+    if (phone ? !phone.valid() : v('#p-tel').replace(/\D/g, '').length < 8) { $('#p-tel').classList.add('err'); $('#p-tel').focus(); return err('Numéro de téléphone incorrect\u00a0: vérifiez les chiffres et le pays.'); }
     if (!gift && (!v('#p-date') || !v('#p-time'))) { cal && cal.flag(); return err('Choisissez un jour puis une heure dans le calendrier.'); }
     const o = item.opts[opt], n = gift ? 1 : +pers.value, link = (links[id + '|' + o.dur] || '').trim();
     const btn = $('#p-go'), lab = btn.querySelector('span'), lab0 = lab.textContent; btn.disabled = true; lab.textContent = 'Redirection vers le paiement…';

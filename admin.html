@@ -122,7 +122,7 @@ body{padding:0}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dh=n=>(n||n===0)?Number(n).toLocaleString('fr-FR')+' Dh':'—';
+const dh=n=>(n||n===0)?Number(n).toLocaleString('fr-FR')+' DH':'—';
 const cls=s=>'st st-'+String(s).replace(/\s+/g,'-');
 let KEY='',DATA=[],STATUSES=[],F='confirmées',CFG=null;const LIVE=['payé','paiement à vérifier','en attente','terminé'];
 try{KEY=sessionStorage.getItem('amk-admin')||''}catch(e){}

@@ -14,7 +14,7 @@ export default async function handler(req, res) {
       if (b.website) return res.status(200).json({ ref: 'AMK-OK' }); // honeypot
       const name = clean(b.name, 80), ph = parsePhoneNumberFromString(clean(b.tel, 30).replace(/^00/, '+'), 'MA');
       if (name.length < 2) return res.status(400).json({ error: 'Nom requis.' });
-      if (!ph || !ph.isValid()) return res.status(400).json({ error: 'Numéro de téléphone incorrect : vérifiez les chiffres et le pays.' });
+      if (!ph || !ph.isValid()) return res.status(400).json({ error: 'Numéro de téléphone incorrect\u00a0: vérifiez les chiffres et le pays.' });
       const tel = ph.number;
       const it = b.item || {}, channel = b.channel === 'whatsapp' ? 'whatsapp' : 'carte', gift = !!b.gift;
       const booking = {
