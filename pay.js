@@ -1,5 +1,5 @@
 {
-const WA = '212661668427';
+const WA = '212661668427', TR = s => (window.L10N && window.L10N[s]) || s;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dh = n => (n || n === 0) ? Number(n).toLocaleString('fr-FR') + ' DH' : '—';
@@ -19,7 +19,7 @@ if (form) {
   $('#s-name').textContent = item.name; $('#s-desc').textContent = item.desc;
   $('#s-ic').innerHTML = (window.ICONS || {})[item.icon] || '';
   const durs = $('#s-durs');
-  durs.innerHTML = item.opts.map((o, i) => `<label><input type="radio" name="dur" value="${i}" ${i === 0 ? 'checked' : ''}><span>${esc(o.dur)} · ${dh(o.price)}</span></label>`).join('');
+  durs.innerHTML = item.opts.map((o, i) => `<label><input type="radio" name="dur" value="${i}" ${i === 0 ? 'checked' : ''}><span>${esc(o.lbl || o.dur)} · ${dh(o.price)}</span></label>`).join('');
   if (item.opts.length < 2) $('#s-durs-wrap').hidden = true;
   const pers = $('#p-pers');
   function render() {
@@ -55,12 +55,12 @@ if (form) {
     if (!gift && (!v('#p-date') || !v('#p-time'))) { cal && cal.flag(); return err('Choisissez un jour puis une heure dans le calendrier.'); }
     const o = item.opts[opt], n = gift ? 1 : +pers.value, link = (links[id + '|' + o.dur] || '').trim();
     const btn = $('#p-go'), lab = btn.querySelector('span'), lab0 = lab.textContent; btn.disabled = true; lab.textContent = 'Redirection vers le paiement…';
-    const payload = { action: 'create', channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: phone ? phone.e164() : v('#p-tel'),
+    const payload = { action: 'create', lang: document.documentElement.lang, channel: 'carte', item: { id, name: item.name, dur: o.dur, price: o.price }, persons: n, name: v('#p-name'), tel: phone ? phone.e164() : v('#p-tel'),
       date: gift ? '' : v('#p-date'), time: gift ? '' : v('#p-time'), note: v('#p-note'), gift, giftName: gift ? v('#p-gname') : '', giftMsg: gift ? v('#p-gmsg') : '', payLink: link, website: v('#p-website') };
     let j;
     try {
       const r = await fetch('/api/booking', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      j = await r.json(); if (!r.ok) { btn.disabled = false; lab.textContent = lab0; if (j.code === 'slot' && cal) { cal.refresh(true); cal.flag(); } return err(j.error || 'Erreur, réessayez.'); }
+      j = await r.json(); if (!r.ok) { btn.disabled = false; lab.textContent = lab0; if (j.code === 'slot' && cal) { cal.refresh(true); cal.flag(); } return err(TR(j.error) || 'Erreur, réessayez.'); }
     } catch (x) { btn.disabled = false; lab.textContent = lab0; return err('Connexion impossible. Vérifiez votre connexion et réessayez.'); }
     const ref = j.ref;
     const bk = { ref, service: item.name, duration: o.dur, price: o.price, persons: n, total: o.price * n, name: payload.name, tel: payload.tel, date: payload.date, time: payload.time, gift, giftName: payload.giftName, giftMsg: payload.giftMsg, note: payload.note, at: Date.now(), checkoutUrl: j.checkoutUrl || link || '' };
@@ -92,7 +92,7 @@ if (ty) {
     $('#m-h').textContent = paid ? 'Votre réservation est confirmée' : state === 'wait' ? 'Nous vérifions votre paiement' : 'Votre paiement n’a pas encore été reçu';
     $('#m-p').textContent = paid ? 'Votre paiement a bien été accepté. Présentez simplement votre référence à l’accueil.' : state === 'wait' ? 'Cela prend quelques secondes, ne fermez pas cette page.' : (b.gift ? '' : 'Votre créneau est bloqué quelques minutes. ') + 'Vous pouvez réessayer le paiement ci-dessous.';
     ty.classList.toggle('paid', paid); ty.classList.toggle('unpaid', !paid && state !== 'wait');
-    const rows = [['Référence', b.ref], ['Soin', b.service + (b.duration ? ' · ' + b.duration : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), (b.time || '').replace(':', 'h')].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], b.card ? ['Payé avec', b.card] : null, ['Statut', paid ? 'Payé ✓' : state === 'wait' ? 'Vérification…' : 'En attente de paiement']].filter(Boolean);
+    const rows = [['Référence', b.ref], ['Soin', TR(b.service) + (b.duration ? ' · ' + TR(b.duration) : '')], b.gift ? ['Bon cadeau pour', b.giftName] : ['Date', [frDate(b.date), (b.time || '').replace(':', 'h')].filter(Boolean).join(' à ')], ['Personnes', b.persons], ['Montant', dh(b.total)], b.card ? ['Payé avec', b.card] : null, ['Statut', paid ? 'Payé ✓' : state === 'wait' ? 'Vérification…' : 'En attente de paiement']].filter(Boolean);
     $('#m-dl').innerHTML = rows.filter(r => r[1]).map(r => `<div><dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd></div>`).join('');
     $('#m-ics').hidden = !(paid && b.date && b.time);
     $('#m-print').hidden = !paid;
@@ -103,11 +103,11 @@ if (ty) {
       const dm = String(b.duration || ''), mins = (+(dm.match(/(\d+)\s*h/) || [])[1] || 0) * 60 + (+(dm.match(/(\d+)\s*min/) || [])[1] || 0) || 60;
       const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Amarok Spa//FR', 'BEGIN:VEVENT', 'UID:' + b.ref + '@amarokspa', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
         'DTSTART;TZID=Africa/Casablanca:' + st, 'DURATION:PT' + mins + 'M',
-        'SUMMARY:' + b.service + ' – Amarok Spa', 'LOCATION:N°57 Imm. Badr\\, Amsernat\\, Agadir', 'DESCRIPTION:Référence ' + b.ref, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        'SUMMARY:' + TR(b.service) + ' – Amarok Spa', 'LOCATION:N°57 Imm. Badr\\, Amsernat\\, Agadir', 'DESCRIPTION:Référence ' + b.ref, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
       $('#m-ics').href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics);
       if (/Instagram|FBAN|FBAV/.test(navigator.userAgent)) { // these in-app browsers can't open files or print
         const z = x => new Date(x).toISOString().replace(/[-:]/g, '').slice(0, 15), t0 = Date.parse(b.date + 'T' + b.time + ':00Z');
-        const a = $('#m-ics'); a.removeAttribute('download'); a.target = '_blank'; a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Africa/Casablanca&text=' + encodeURIComponent(b.service + ' – Amarok Spa') + '&dates=' + z(t0) + '/' + z(t0 + mins * 60000) + '&location=' + encodeURIComponent('N°57 Imm. Badr, Amsernat, Agadir') + '&details=' + encodeURIComponent('Référence ' + b.ref);
+        const a = $('#m-ics'); a.removeAttribute('download'); a.target = '_blank'; a.href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&ctz=Africa/Casablanca&text=' + encodeURIComponent(TR(b.service) + ' – Amarok Spa') + '&dates=' + z(t0) + '/' + z(t0 + mins * 60000) + '&location=' + encodeURIComponent('N°57 Imm. Badr, Amsernat, Agadir') + '&details=' + encodeURIComponent('Référence ' + b.ref);
         $('#m-print').hidden = true; $('#m-p').textContent += ' Faites une capture d’écran pour la garder.';
       }
     }
