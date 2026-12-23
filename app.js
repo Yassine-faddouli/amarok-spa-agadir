@@ -96,7 +96,7 @@ const root=document.documentElement;
 function ready(){root.classList.add('ready');reveal();}
 if(root.classList.contains('intro-on')){
   let done=false;const end=()=>{if(done)return;done=true;root.classList.add('intro-out');setTimeout(ready,250);setTimeout(()=>{root.classList.remove('intro-on','intro-out');},1300);try{sessionStorage.setItem('amk-intro','1')}catch(e){}};
-  const it=$('.intro');it&&it.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2600);
+  const it=$('.intro');it&&it.addEventListener('click',end);addEventListener('keydown',end,{once:true});setTimeout(end,2500);
 }else{requestAnimationFrame(()=>requestAnimationFrame(ready));}
 // progress bar + back to top
 const prog=$('.prog'),top=$('.totop');

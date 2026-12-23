@@ -716,3 +716,35 @@ label .gift-only{display:none}.is-gift label .gift-only{display:inline}
 .tel.ok input{border-color:rgba(127,197,135,.6)}
 .tel-h{font-size:13.5px;margin:8px 2px 0;min-height:1px;color:var(--tx3)}
 .tel-h.ok{color:#8fd493}.tel-h.bad{color:#e89a8c}
+
+/* ===== intro: gold arch around the logo ===== */
+.intro .ic .arch-wrap svg{position:absolute;inset:0;width:100%;height:100%;color:inherit}
+.intro .ic .arch-wrap svg path{animation-duration:1.3s;animation-delay:0s;stroke-width:1.6}
+.intro .ic .arch-wrap svg path.in2{animation-delay:.2s;stroke-width:.9}
+.intro .arch-wrap img{animation-delay:.35s}
+.intro .tg{animation-delay:.75s;margin-right:-.6em}
+.intro .bar i{animation-duration:2s;animation-delay:.1s}
+@media (max-width:640px){.intro .tg{letter-spacing:.36em;margin-right:-.36em}}
+/* ===== hero on phones: nothing may overlap ===== */
+@media (max-width:640px){
+  .hero{height:auto;min-height:100vh;min-height:100svh}
+  .hero .in{height:auto;min-height:100vh;min-height:100svh;padding:104px 20px 128px}
+  .dots{bottom:88px}
+}
+@media (max-width:640px) and (max-height:720px){
+  .hero h1{font-size:42px;margin:14px 0 14px}
+  .hero p{font-size:15.5px;line-height:1.6}
+  .hero .in{padding:92px 20px 118px}
+  .dots{bottom:82px}
+}
+.intro .ic .arch-wrap img{width:158px}
+.hero p,h1,h2,h3,.lead{text-wrap:balance}
+.bd p,.card p,li{text-wrap:pretty}
+
+.prose a.btn{border-bottom:0}
+.prose a.btn.btn-t{color:var(--ink)}
+.prose a.btn.btn-o{border:1px solid var(--line2);color:var(--tx)}
+.map .pin b{white-space:nowrap}
+.gopt{gap:14px}.gopt>div{flex:1;min-width:0}.gopt i{flex:none;white-space:nowrap}
+@media (max-width:640px){.gopt{padding-left:20px;padding-right:20px}
+  .letter{padding-top:104px}.letter:before{left:22px;top:20px;font-size:110px}}

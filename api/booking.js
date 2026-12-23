@@ -1,4 +1,5 @@
 import { save, load, clean, all, getConfig, freeSlots, durMin, manzaOn, createCheckout, refreshPaid } from './_store.js';
+import { PRICES } from './_catalog.js';
 import { randomBytes } from 'node:crypto';
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -17,6 +18,12 @@ export default async function handler(req, res) {
       if (!ph || !ph.isValid()) return res.status(400).json({ error: 'Numéro de téléphone incorrect\u00a0: vérifiez les chiffres et le pays.' });
       const tel = ph.number;
       const it = b.item || {}, channel = b.channel === 'whatsapp' ? 'whatsapp' : 'carte', gift = !!b.gift;
+      // card payments: price always comes from the server's own list, never from the browser
+      if (channel === 'carte') {
+        const off = Object.hasOwn(PRICES, it.id) ? PRICES[it.id] : null, price = off && Object.hasOwn(off.opts, it.dur) ? off.opts[it.dur] : null;
+        if (!price) return res.status(400).json({ error: 'Ce soin n’est pas disponible au paiement en ligne. Rechargez la page.' });
+        it.name = off.name; it.price = price;
+      }
       const booking = {
         ref: newRef(), createdAt: new Date().toISOString(), channel, title: clean(b.title, 20),
         status: channel === 'carte' ? 'paiement en cours' : 'en attente',
