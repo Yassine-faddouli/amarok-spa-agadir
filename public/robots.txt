@@ -1,5 +1,4 @@
 User-agent: *
 Disallow: /api/
-Disallow: /admin/
 
 Sitemap: https://amarokspa.ma/sitemap.xml

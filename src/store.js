@@ -30,12 +30,12 @@ export async function update(ref, change) {
   }
   throw new Error('busy');
 }
-// raw JSON for the dashboard: newest 2 000, plus every upcoming one
+// raw JSON for the dashboard: the last 12 months, plus every upcoming one
 export async function allRaw() {
-  const { results } = await db().prepare('SELECT data FROM bookings WHERE date>=?1 OR ref IN (SELECT ref FROM bookings ORDER BY created DESC LIMIT 2000) ORDER BY created DESC').bind(casaNow().iso).all();
+  const { results } = await db().prepare('SELECT data FROM bookings WHERE date>=?1 OR created>=?2 ORDER BY created DESC LIMIT 4000').bind(casaNow().iso, Date.now() - 365 * 864e5).all();
   return '[' + results.map(r => r.data).join(',') + ']';
 }
-const HOLD_MIN = 20; // an unpaid card booking holds its slot this long
+const PAY_MIN = 20, HOLD_MIN = 25; // the card page closes after 20 min; the slot stays held a little longer, so a late payment never overbooks
 async function busyBetween(from, to) {
   const { results } = await db().prepare("SELECT data FROM bookings WHERE date BETWEEN ? AND ? AND time<>'' AND (status IN ('confirmé','payé','terminé','paiement à vérifier') OR (status='paiement en cours' AND created>?))").bind(from, to, Date.now() - HOLD_MIN * 60000).all();
   return results.map(r => JSON.parse(r.data)).filter(b => !b.gift);
@@ -110,24 +110,27 @@ export async function calendar(dur, persons) {
 /* ---------- Manza ---------- */
 const MZ = () => (env.MANZA_BASE_URL || 'https://ma.manza.finance').replace(/\/$/, '');
 export const manzaKey = async () => (await kvGet('manza'))?.key || null;
-const call = (key, method, p, body) => fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+const call = (key, method, p, body) => fetch(MZ() + '/' + p, { method, headers: { Authorization: 'Bearer ' + key, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(8000) });
 async function mz(method, p, body) {
   const r = await call(await manzaKey(), method, p, body), t = await r.text();
-  if (!r.ok) throw new Error('manza ' + r.status + ' ' + t.slice(0, 300));
+  if (!r.ok) throw Object.assign(new Error('manza ' + r.status + ' ' + t.slice(0, 300)), { status: r.status });
   try { return JSON.parse(t); } catch { return {}; }
 }
 function pickAccount(j) {
   const arr = Array.isArray(j) ? j : (j.data || j.accounts || j.items || []);
-  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD') || arr[0];
+  const a = arr.find(x => (x.currency_code || x.currency || '').toUpperCase() === 'MAD');
   return a ? a.id : null;
 }
+const expiry = () => new Date(Date.now() + PAY_MIN * 60000).toISOString();
 // full check before a key is saved and locked: accounts (read), payment sessions (write, then read)
 export async function testManzaKey(key, origin) {
   const a = await call(key, 'GET', 'api/accounts');
   if (!a.ok) return { ok: false, step: 'accounts', status: a.status };
   const account = pickAccount(await a.json().catch(() => ({})));
   if (!account) return { ok: false, step: 'none', status: 200 };
-  const c = await call(key, 'POST', 'api/checkout_sessions', { account_id: account, amount: '10.00', success_url: origin + '/', cancel_url: origin + '/', description: 'Test de connexion du site – ne pas payer' });
+  const body = { account_id: account, amount: '10.00', success_url: origin + '/merci/?ref=TEST&session_id={CHECKOUT_SESSION_ID}', cancel_url: origin + '/', description: 'Test de connexion du site – ne pas payer', metadata: { ref: 'TEST' }, expires_at: expiry() };
+  let c = await call(key, 'POST', 'api/checkout_sessions', body);
+  if (c.status === 422) { delete body.expires_at; c = await call(key, 'POST', 'api/checkout_sessions', body); }
   if (!c.ok) { console.error('manza test', c.status, (await c.text()).slice(0, 300)); return { ok: false, step: 'write', status: c.status }; }
   const s = await c.json().catch(() => ({}));
   if (!s.id || !s.url) return { ok: false, step: 'write', status: 200 };
@@ -137,20 +140,21 @@ export async function testManzaKey(key, origin) {
 }
 export async function createCheckout(b, origin) {
   const m = await kvGet('manza');
-  const s = await mz('POST', 'api/checkout_sessions', {
+  const body = {
     account_id: m.account, amount: Number(b.total).toFixed(2),
     success_url: `${origin}/merci/?ref=${b.ref}&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}/payer/?s=${encodeURIComponent(b.serviceId)}${b.gift ? '&gift=1' : ''}&annule=${b.ref}`,
     description: `${b.service} – ${b.duration} – ${b.persons} pers. – réf. ${b.ref}`.slice(0, 250),
-    customer_name: b.name, metadata: { ref: b.ref, date: b.date, time: b.time }
-  });
+    metadata: Object.fromEntries(Object.entries({ ref: b.ref, client: b.name, date: b.date, time: b.time }).filter(x => x[1])), expires_at: expiry()
+  };
+  const s = await mz('POST', 'api/checkout_sessions', body).catch(e => { if (e.status !== 422) throw e; delete body.expires_at; return mz('POST', 'api/checkout_sessions', body); });
   if (!s.id || !s.url) throw new Error('manza: no session url');
   return { id: s.id, url: s.url };
 }
 async function checkoutPaid(id) {
   const s = await mz('GET', 'api/checkout_sessions/' + encodeURIComponent(id));
-  const paid = ['clearing', 'complete', 'completed', 'paid', 'succeeded', 'settled'].includes(String(s.status)) || !!s.completed_at || !!(s.transaction && /succe|paid|complete|clear|settl/i.test(s.transaction.status || ''));
-  return { paid, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
+  const st = String(s.status), paid = ['clearing', 'complete', 'completed'].includes(st) || !!s.completed_at;
+  return { paid, st, card: s.transaction && s.transaction.card_last_four ? `${s.transaction.card_brand || 'Carte'} •••• ${s.transaction.card_last_four}` : '' };
 }
 const unpaid = b => b.sessionId && !b.paidAt && ['paiement en cours', 'annulé'].includes(b.status);
 export async function refreshPaid(b) {
@@ -161,11 +165,20 @@ export async function refreshPaid(b) {
       if (x.paidAt) return false;
       x.status = 'payé'; x.paidAt = now(); x.card = r.card; x.history.push({ at: x.paidAt, status: 'payé', by: 'Manza' });
     });
+    if (r.st === 'processing') return { ...b, processing: true };
+    // the card page is closed for good: free the slot and stop asking Manza about it
+    if (r.st === 'expired') return await update(b.ref, x => {
+      if (x.paidAt || !x.sessionId) return false;
+      x.sessionId = null; if (x.status === 'paiement en cours') { x.status = 'annulé'; x.history.push({ at: now(), status: 'annulé', by: 'page de paiement expirée' }); }
+    });
   } catch (e) { console.error(e); }
   return b;
 }
-// clients who paid but closed the page before coming back (also bookings cancelled by staff: money received is never invisible)
-export async function sweepPaid() {
-  const { results } = await db().prepare("SELECT data FROM bookings WHERE created>? AND sid IS NOT NULL AND paid=0 AND status IN ('paiement en cours','annulé') ORDER BY created DESC LIMIT 12").bind(Date.now() - 48 * 3600e3).all();
-  for (const r of results) await refreshPaid(JSON.parse(r.data));
+// clients who paid but closed the page before coming back (also bookings cancelled by staff: money received is never invisible).
+// Runs every 5 minutes on its own (cron), so no visitor ever waits for it.
+export async function sweepPaid(max = 30) {
+  if (!(await manzaKey())) return;
+  const { results } = await db().prepare("SELECT data FROM bookings WHERE created>? AND sid IS NOT NULL AND paid=0 AND status IN ('paiement en cours','annulé') ORDER BY RANDOM() LIMIT ?").bind(Date.now() - 8 * 864e5, max).all();
+  for (let i = 0; i < results.length; i += 6) await Promise.all(results.slice(i, i + 6).map(r => refreshPaid(JSON.parse(r.data)).catch(e => console.error(e))));
 }
+export async function cleanup() { await db().batch([db().prepare('DELETE FROM rl WHERE exp<?').bind(Math.floor(Date.now() / 1000)), db().prepare('DELETE FROM sessions WHERE exp<?').bind(Date.now())]); }

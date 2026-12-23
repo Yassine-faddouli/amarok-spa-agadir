@@ -30,9 +30,12 @@ export async function accountApi(req, b, ip) {
     if (!proofOk(b.proof) || !eq(await sha(String(b.token || '')), SETUP_HASH)) return [403, { error: 'Lien d’activation non valable.' }];
     await savePw(b.proof); return [200, { token: await open() }];
   }
-  if (!(await signedIn(req))) return [401, { error: 'auth' }];
+  if (!(await signedIn(req))) return [401, { error: 'Session terminée. Reconnectez-vous.' }];
   if (req.method === 'GET') return [200, { ok: true, pwAt: (await account()).pwAt || '' }];
-  if (b.op === 'password') { if (!proofOk(b.proof)) return [400, { error: 'Mot de passe non valable.' }]; await savePw(b.proof); return [200, { token: await open() }]; }
+  if (b.op === 'password') { if (!proofOk(b.proof)) return [400, { error: 'Mot de passe non valable.' }];
+    if (await limited('pwd:' + ip, 10, 600)) return [429, { error: 'Trop d’essais. Réessayez dans 10 minutes.' }];
+    if (!proofOk(b.old) || !eq(await sha('amk:' + b.old), (await account()).hash || '')) return [403, { error: 'Mot de passe actuel incorrect.' }];
+    await savePw(b.proof); return [200, { token: await open() }]; }
   if (b.op === 'logout') { await db().prepare('DELETE FROM sessions WHERE h=?').bind(await sha(req.headers.get('x-admin-key'))).run(); return [200, { ok: true }]; }
   return [400, { error: 'op' }];
 }

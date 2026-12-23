@@ -5,9 +5,12 @@
 <title>Réservations – Amarok Spa (admin)</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico?v=721eca32" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=375d943c">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css?v=ebc02e75">
-<style>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/work-sans.woff2?v=1dd49afc" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/playfair.woff2?v=e0c764a8" crossorigin>
+<link rel="stylesheet" href="/style.css?v=488bc375">
+<style>@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=1dd49afc) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=e0c764a8) format('woff2')}
+@font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=54af24bd) format('woff2')}
+
 body{padding:0}
 .ad-top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .ad-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;max-width:1360px}
@@ -96,7 +99,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
 .bk{grid-template-columns:92px 1.15fr 1.25fr 1fr 290px;gap:18px}
 .acts .r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.acts .r2 button{height:44px;padding:0 8px;white-space:nowrap}
 .acts .n3 button:first-child,.acts .n1 button{grid-column:1/-1}
-.acts .note-in{height:42px;box-sizing:border-box;font-size:14px}
+.acts .note-in{height:44px;box-sizing:border-box;font-size:16px}
 .who .wa-l{min-height:36px;display:inline-flex;align-items:center;padding:0 14px}
 @media (max-width:1180px){.bk{grid-template-columns:92px 1fr 1fr;align-items:start}.bk .acts{grid-column:1/-1}.bk>div:nth-child(4){grid-column:2/-1;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.bk>div:nth-child(4) br{display:none}.bk>div:nth-child(4) .st,.bk>div:nth-child(4) small{margin:0!important}
   .acts{grid-template-columns:1fr 1fr}.acts .r2{grid-column:1/-1;grid-template-columns:repeat(3,1fr)}.acts .n3 button:first-child{grid-column:auto}.acts .n2{grid-template-columns:1fr 1fr}.acts .n1{grid-template-columns:1fr}.acts .note-in{grid-column:1/-1}}
@@ -126,18 +129,18 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
 .login .formcard>.ferr{color:#e89a8c;margin:4px 0 0;font-size:14px}.login .formcard>.fgl{margin:16px 0 0;font-size:13.5px}
 .tabs button.on,.acts button.ok,#flt button.on{background-origin:border-box}
 #add{gap:0}
-#dg .dg-b{gap:14px}#dg.gift .g4{grid-template-columns:1fr 1fr}
+dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:50}.bar input:focus-visible{outline:2px solid var(--gold)}#dg .dg-b{gap:14px}#dg.gift .g4{grid-template-columns:1fr 1fr}
 @media (max-width:700px){#ac-ps{width:100%}dialog#dg{padding:18px 16px}#dg label{margin:10px 0 5px}#flt{margin-left:-16px;padding-left:16px;max-width:none}.mz{display:none}}
 </style>
 </head>
 <body>
 <div class="login" id="login">
-  <form class="formcard" id="lf"><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK" style="height:44px;margin-bottom:22px">
+  <form class="formcard" id="lf"><img src="/img/logo-gold.webp?v=72f93ca6" alt="AMAROK" style="height:44px;margin-bottom:22px">
     <h2>Réservations</h2><p>Espace privé. Entrez votre mot de passe.</p>
     <div class="f"><label for="k">Mot de passe</label><input id="k" type="password" autocomplete="current-password" required></div>
     <p class="ferr" id="le"></p><button class="btn btn-t" type="submit">Se connecter</button>
     <p class="fgl">Mot de passe oublié ? Contactez Aura Acquisition.</p></form>
-  <form class="formcard" id="rs" hidden><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK" style="height:44px;margin-bottom:22px">
+  <form class="formcard" id="rs" hidden><img src="/img/logo-gold.webp?v=72f93ca6" alt="AMAROK" style="height:44px;margin-bottom:22px">
     <h2>Créer le mot de passe</h2><p>Choisissez le mot de passe de l’espace admin (10 caractères minimum). Gardez&#8209;le en lieu sûr.</p>
     <div class="f"><label for="rp">Nouveau mot de passe</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
     <div class="f"><label for="rp2">Confirmer</label><input id="rp2" type="password" autocomplete="new-password" minlength="10" required></div>
@@ -151,7 +154,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
   <div class="g2"><div><label for="d-total">Prix total (DH)</label><input id="d-total" type="number" min="0" step="10" inputmode="numeric"></div><div><label for="d-note">Note du client</label><input id="d-note" maxlength="600"></div></div>
   <p class="ferr" id="d-err" role="alert"></p><div class="row dg-b"><button class="btn btn-t btn-sm" type="submit" id="d-ok">Enregistrer</button><button class="btn btn-o btn-sm" type="button" id="d-x">Fermer</button></div></form></dialog>
 <div id="app" hidden>
-  <header class="ad-top"><div class="wrap"><img src="/img/logo-gold.png?v=e4b75e00" alt="AMAROK"><div class="r">
+  <header class="ad-top"><div class="wrap"><img src="/img/logo-gold.webp?v=72f93ca6" alt="AMAROK"><div class="r">
     <span class="mz" id="mz"><i></i><span>Manza</span></span><button class="btn btn-o btn-sm" id="rf">Actualiser</button><button class="btn btn-o btn-sm" id="out">Déconnexion</button></div></div></header>
   <main class="ad-wrap">
     <div class="tabs"><button class="on" data-tab="res">Réservations</button><button data-tab="av">Disponibilités</button><button data-tab="pay">Paiement</button><button data-tab="acct">Compte</button></div>
@@ -182,6 +185,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
       </div></div></div>
     <div id="tab-acct" hidden><div class="av">
       <div class="kpi"><h3>Mot de passe</h3><p>Choisissez votre propre mot de passe (10 caractères minimum).</p>
+        <label for="ac-o">Mot de passe actuel</label><input id="ac-o" type="password" autocomplete="current-password" style="width:100%">
         <label for="ac-p">Nouveau mot de passe</label><input id="ac-p" type="password" autocomplete="new-password" style="width:100%">
         <label for="ac-p2">Confirmer</label><input id="ac-p2" type="password" autocomplete="new-password" style="width:100%">
         <div style="margin-top:16px"><button class="btn btn-t btn-sm" type="button" id="ac-ps">Changer le mot de passe</button></div>
@@ -189,7 +193,7 @@ dialog#dg{border:1px solid var(--line2);border-radius:20px;background:var(--bg2)
     </div></div>
   </main>
 </div>
-<script src="/catalog.js?v=40bfd87a"></script>
+<script src="/catalog.js?v=e4f0837a"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -208,18 +212,19 @@ const act=b=>ACT.includes(b.status),FL={
   non:['Annulées / non payées',b=>!act(b),'« Paiement en cours » : le client n’a pas terminé son paiement. L’heure est libérée après 20 minutes.'],
   tous:['Tout',()=>true,'Toutes les réservations, les plus récentes en premier.']};
 let TT;const oops=e=>{if(e&&e.message==='auth')return;toast((e&&e.msg)||'Erreur, réessayez.')};const toast=m=>{const t=$('#tst');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),3200);};
-const fday=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'});
+const fday=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'}).replace(/\b1 (?=[a-zéû])/,'1er ');
 try{KEY=localStorage.getItem('amk-admin')||''}catch(e){}
 async function api(method,body){const r=await fetch('/api/admin',{method,headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401){if(!$('#app').hidden){setKey('');$('#dg').open&&$('#dg').close();$('#app').hidden=true;$('#login').hidden=false;$('#le').textContent='Session terminée. Reconnectez-vous.';}throw new Error('auth');}if(!r.ok){const x=await r.json().catch(()=>({}));const e=new Error('server');e.msg=x.error;e.code=x.code;throw e;}const j=await r.json();return j.rest?{bookings:j.bookings,...j.rest}:j;}
 async function load(){try{const j=await api('GET');DATA=j.bookings;STATUSES=j.statuses;CFG=j.config;drawPay(j.manza,j.manzaInfo);fillCfg();$('#login').hidden=true;$('#app').hidden=false;render();$('#c-day').min=$('#c-bday').min=today();}catch(e){$('#login').hidden=false;$('#app').hidden=true;if(e.message==='auth'&&KEY)$('#le').textContent='Session terminée. Reconnectez-vous.';else if(e.message==='auth'){}else $('#le').textContent='Erreur serveur, réessayez.';}}
 const waMsg=b=>{const w=b.date?` le ${fday(b.date)}${b.time?' à '+b.time.replace(':','h'):''}`:'';const n=(b.name||'').split(' ')[0];
   if(b.gift)return `Bonjour ${n}, nous vous écrivons au sujet de votre bon cadeau ${b.service} (réf. ${b.ref}).`;
+  if(b.status==='annulé')return `Bonjour ${n}, votre réservation ${b.service}${w} (réf. ${b.ref}) est annulée.`;
   if(['confirmé','payé'].includes(b.status))return `Bonjour ${n}, votre réservation est confirmée : ${b.service}${w}. Référence ${b.ref}. À bientôt chez Amarok Spa !`;
   return `Bonjour ${n}, nous avons bien reçu votre demande : ${b.service}${w} (réf. ${b.ref}).`;};
 const ACTS={'en attente':[['confirmé','Confirmer','ok'],['annulé','Annuler','no']],'paiement à vérifier':[['payé','Paiement reçu','ok'],['annulé','Annuler','no']],
   'confirmé':[['terminé','Venu et payé','ok'],['annulé','Annuler','no']],'payé':[['terminé','Client venu','ok'],['annulé','Annuler','no']],
   'paiement en cours':[['annulé','Annuler','no']],'terminé':[['*','Remettre en cours','']],'annulé':[['*','Rétablir','']]};
-const back=b=>b.paidAt?'payé':b.channel==='carte'&&b.status==='annulé'?'paiement en cours':'confirmé';
+const back=b=>b.paidAt?'payé':b.channel==='carte'&&b.status==='annulé'&&b.sessionId?'paiement en cours':'confirmé';
 function card(b){
   const tel=String(b.tel||'').replace(/[^\d+]/g,'');const wa=tel.replace(/^\+/,'').replace(/^0/,'212');const hr=b.gift?'🎁':b.time?esc(b.time.replace(':','h')):'—';
   const got=new Date(b.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -244,7 +249,7 @@ function render(){
   $('#list').innerHTML=h;
 }
 // the password never leaves this page: only a slow-to-compute proof of it is sent
-const acct=(b,k)=>fetch('/api/account',{method:b?'POST':'GET',headers:{'Content-Type':'application/json',...(k?{'x-admin-key':k}:{})},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
+const acct=(b,k)=>fetch('/api/account',{method:b?'POST':'GET',headers:{'Content-Type':'application/json',...(k?{'x-admin-key':k}:{})},body:b?JSON.stringify(b):undefined}).catch(()=>{throw new Error('Connexion impossible, réessayez.')}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
 async function proof(pw){const {salt}=await acct();const E=new TextEncoder();const k=await crypto.subtle.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveBits']);
   const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode(salt),iterations:310000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 const setKey=k=>{KEY=k;try{k?localStorage.setItem('amk-admin',k):localStorage.removeItem('amk-admin')}catch(x){}};
@@ -308,13 +313,13 @@ $('#d-dur').innerHTML=['30 min','45 min','1 h','1 h 30 min','2 h','2 h 30 min','
 const unit=()=>{const n=$('#d-svc').value.trim(),d=$('#d-dur').value;return (OPT[n+' – '+d]||{}).price||0;};
 const price=()=>{const u=unit();if(u&&!$('#d-total').disabled)$('#d-total').value=u*(+$('#d-nb').value||1);};
 $('#d-svc').addEventListener('input',()=>{const o=OPT[$('#d-svc').value];if(o){$('#d-svc').value=o.name;$('#d-dur').value=o.dur;price();}});$('#d-dur').onchange=price;$('#d-nb').onchange=price;
-function openD(b){ED=b;LAST='';const paid=!!(b&&b.paidAt),g=!!(b&&b.gift);$('#dg').classList.toggle('gift',g);$('#dg-t').textContent=b?'Modifier la réservation':'Ajouter une réservation';
-  $('#dg-p').textContent=b?b.ref+(paid?' · déjà payée en ligne\u00a0: le soin et le prix ne changent pas.':''):'Client au téléphone ou sur place. L’heure sera bloquée sur le site.';
+function openD(b){ED=b;LAST='';const paying=!!(b&&!b.paidAt&&b.sessionId&&b.status==='paiement en cours'),paid=!!(b&&b.paidAt)||paying,g=!!(b&&b.gift);$('#dg').classList.toggle('gift',g);$('#dg-t').textContent=b?'Modifier la réservation':'Ajouter une réservation';
+  $('#dg-p').textContent=b?b.ref+(paying?' · paiement en ligne en cours\u00a0: le soin et le prix ne changent pas.':paid?' · déjà payée en ligne\u00a0: le soin et le prix ne changent pas.':''):'Client au téléphone ou sur place. L’heure sera bloquée sur le site.';
   const hs=HRS.filter(h=>h!=='23:59');$('#d-time').innerHTML='<option value="">—</option>'+(b&&b.time&&!hs.includes(b.time)?[b.time,...hs]:hs).map(h=>`<option value="${h}">${h.replace(':','h')}</option>`).join('');
   const dur=(b&&b.duration)||'1 h';if(![...$('#d-dur').options].some(o=>o.value===dur))$('#d-dur').add(new Option(dur,dur));
   const v={name:b?b.name:'',tel:b?b.tel:'',svc:b?b.service:'',dur,nb:b?b.persons:1,date:b?b.date:today(),time:b?b.time:'',total:b&&b.total!=null?b.total:'',note:b?b.note:''};
-  for(const k in v)$('#d-'+k).value=v[k];['svc','dur','nb','total'].forEach(k=>$('#d-'+k).disabled=paid||(g&&k==='nb'));$('#d-err').textContent='';$('#dg').showModal();}
-$('#add').onclick=()=>openD(null);$('#d-x').onclick=()=>$('#dg').close();
+  for(const k in v)$('#d-'+k).value=v[k];['svc','dur','nb','total'].forEach(k=>$('#d-'+k).disabled=paid||(g&&k==='nb'));$('#d-err').textContent='';const D=$('#dg');D.showModal?D.showModal():D.setAttribute('open','');}
+$('#add').onclick=()=>openD(null);if(!$('#dg').close)$('#dg').close=function(){this.removeAttribute('open')};$('#d-x').onclick=()=>$('#dg').close();
 $('#df').addEventListener('submit',async e=>{e.preventDefault();const er=m=>{$('#d-err').textContent=m||''},v=k=>$('#d-'+k).value.trim(),g=ED&&ED.gift;er('');
   if(v('name').length<2)return er('Écrivez le nom du client.');if(!v('tel'))return er('Écrivez le téléphone.');if(!v('svc'))return er('Choisissez le soin.');if(!g&&(!v('date')||!v('time')))return er('Choisissez le jour et l’heure.');
   const p={name:v('name'),tel:v('tel'),service:v('svc'),duration:v('dur'),persons:+v('nb')||1,date:v('date'),time:v('time'),total:v('total'),note:v('note')},sig=JSON.stringify(p),ok=$('#d-ok');
@@ -326,9 +331,9 @@ const pwBad=(a,b)=>a.length<10?'10 caractères minimum.':a!==b?'Les deux mots de
 const ST=(location.hash.match(/^#setup=([0-9a-f]{48})$/)||[])[1];
 $('#rs').addEventListener('submit',async e=>{e.preventDefault();const p=$('#rp').value,m=$('#rs-m'),x=pwBad(p,$('#rp2').value);if(x){m.textContent=x;return}
   try{const j=await acct({op:'setup',token:ST,proof:await proof(p)});history.replaceState(null,'','/admin/');$('#rs').hidden=true;$('#lf').hidden=false;setKey(j.token);load();}catch(z){m.textContent=z.message}});
-$('#ac-ps').onclick=async()=>{const p=$('#ac-p').value,el=$('#ac-pn'),x=pwBad(p,$('#ac-p2').value);if(x)return note(el,x,false);
+$('#ac-ps').onclick=async()=>{const p=$('#ac-p').value,el=$('#ac-pn'),x=!$('#ac-o').value?'Écrivez votre mot de passe actuel.':pwBad(p,$('#ac-p2').value);if(x)return note(el,x,false);
   if(!confirm('Changer le mot de passe ? L’ancien ne fonctionnera plus.'))return;
-  try{const j=await acct({op:'password',proof:await proof(p)},KEY);setKey(j.token);$('#ac-p').value=$('#ac-p2').value='';note(el,'Mot de passe changé ✓',true)}catch(z){note(el,z.message,false)}};
+  try{const j=await acct({op:'password',old:await proof($('#ac-o').value),proof:await proof(p)},KEY);setKey(j.token);$('#ac-o').value=$('#ac-p').value=$('#ac-p2').value='';note(el,'Mot de passe changé ✓',true)}catch(z){note(el,z.message,false)}};
 if(ST){$('#lf').hidden=true;$('#rs').hidden=false;}else if(KEY)load();
 }
 </script>

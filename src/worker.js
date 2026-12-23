@@ -1,18 +1,19 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { PRICES } from './catalog.js';
-import { STATUSES, DEFAULT_CFG, clean, now, load, update, allRaw, createIfFree, slotFree, getConfig, setConfig, calendar, casaNow, durMin, manzaKey, testManzaKey, createCheckout, refreshPaid, sweepPaid, kvGet, kvPut, limited, db } from './store.js';
+import { STATUSES, DEFAULT_CFG, clean, now, load, update, allRaw, createIfFree, slotFree, getConfig, setConfig, calendar, casaNow, durMin, manzaKey, testManzaKey, createCheckout, refreshPaid, sweepPaid, cleanup, kvGet, kvPut, limited, db } from './store.js';
 import { accountApi, signedIn } from './auth.js';
 const H = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' };
 const send = ([status, o]) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: H });
 const ALPH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const newRef = () => 'AMK-' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => ALPH[b % 32]).join('');
-const pub = b => ({ ref: b.ref, status: b.status, name: b.name, service: b.service, duration: b.duration, date: b.date, time: b.time, persons: b.persons, total: b.total, gift: b.gift, giftName: b.giftName, card: b.card || '' });
+const newRef = () => 'AMK-' + [...crypto.getRandomValues(new Uint8Array(8))].map(b => ALPH[b % 32]).join('');
+const pub = b => ({ ref: b.ref, status: b.status, name: b.name, service: b.service, duration: b.duration, date: b.date, time: b.time, persons: b.persons, total: b.total, gift: b.gift, giftName: b.giftName, card: b.card || '', processing: !!b.processing });
 const iso = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null, hm = v => /^\d{2}:\d{2}$/.test(v) ? v : null;
 
 async function booking(b, ip, origin) {
   if (b.action === 'return') {
+    if (await limited('ret:' + ip, 60, 600)) return [429, { error: 'Trop de demandes. Réessayez dans quelques minutes.' }];
     let bk = await load(clean(b.ref, 20).toUpperCase());
-    if (!bk) return [404, { error: 'not found' }];
+    if (!bk) return [404, { error: 'Réservation introuvable.' }];
     if (bk.sessionId) bk = await refreshPaid(bk);
     return [200, pub(bk)];
   }
@@ -27,18 +28,18 @@ async function booking(b, ip, origin) {
   if (card) {
     const off = Object.hasOwn(PRICES, it.id) ? PRICES[it.id] : null; price = off && Object.hasOwn(off.opts, it.dur) ? off.opts[it.dur] : null;
     if (!price) return [400, { error: 'Ce soin n’est pas disponible au paiement en ligne. Rechargez la page.' }];
+    if (it.price != null && Number(it.price) !== price) return [409, { error: 'Le tarif de ce soin a changé. Rechargez la page pour voir le nouveau prix.', code: 'price' }];
     service = off.name;
     if (!gift && !(iso(b.date) && hm(b.time))) return [400, { error: 'Choisissez un jour et une heure.' }];
     if (!(await manzaKey())) return [503, { error: 'Le paiement par carte sera activé très prochainement. Réservez par WhatsApp en attendant.', code: 'nopay' }];
   }
   let dur = clean(it.dur, 30);
-  if (!card && Object.hasOwn(PRICES, it.id)) { const o = Object.entries(PRICES[it.id].opts); dur = o[0][0]; if (o.length === 1) { service = PRICES[it.id].name; price = o[0][1]; } }
+  if (!card && Object.hasOwn(PRICES, it.id)) { const o = PRICES[it.id].opts; if (!Object.hasOwn(o, dur)) dur = Object.keys(o)[0]; service = PRICES[it.id].name; price = o[dur]; }
   const persons = Math.min(Math.max(parseInt(b.persons) || 1, 1), 20);
   const bk = { ref: newRef(), createdAt: at, channel: card ? 'carte' : 'whatsapp', title: clean(b.title, 20), status, service, serviceId: clean(it.id, 80), duration: dur, price, persons, name, tel: ph.number,
     date: gift ? '' : iso(b.date) || '', time: gift ? '' : hm(b.time) || '', note: clean(b.note, 600), gift, giftName: clean(b.giftName, 80), giftMsg: clean(b.giftMsg, 300), total: price ? price * persons : null, history: [{ at, status, by: 'client · ' + (card ? 'carte' : 'whatsapp') }] };
   if (await limited('tel:' + bk.tel, 8, 3600) || await limited('ip:' + ip, 40, 3600)) return [429, { error: 'Trop de demandes. Réessayez plus tard ou écrivez-nous sur WhatsApp.' }];
   const slot = !!(bk.date && bk.time);
-  if (slot) await sweepPaid().catch(e => console.error(e));
   if (!(await createIfFree(bk, slot))) return [409, { error: 'Ce créneau vient d’être pris. Choisissez une autre heure.', code: 'slot' }];
   if (!card) return [200, { ref: bk.ref }];
   try {
@@ -64,7 +65,7 @@ async function staffSave({ edit: e, ref, force }) {
   const total = e.total === '' || e.total == null ? null : Math.min(Math.max(Math.round(Number(e.total)) || 0, 0), 100000);
   const f = { name, tel: ph.number, note: clean(e.note, 600), ...(gift ? {} : { date: e.date, time: e.time }),
     // what was paid online stays as it was paid
-    ...(old?.paidAt ? {} : { service, duration: clean(e.duration, 30) || '1 h', ...(gift ? {} : { persons: Math.min(Math.max(parseInt(e.persons) || 1, 1), 20) }), total }) };
+    ...(old?.paidAt || (old?.sessionId && old.status === 'paiement en cours') ? {} : { service, duration: clean(e.duration, 30) || '1 h', ...(gift ? {} : { persons: Math.min(Math.max(parseInt(e.persons) || 1, 1), 20) }), total }) };
   const next = { ...(old || {}), ...f };
   const moved = !old || ['date', 'time', 'duration', 'persons'].some(k => old[k] !== next[k]);
   if (!gift && moved && !force && !(await slotFree(next, old?.ref))) return [409, { error: 'Cette heure est complète, fermée ou bloquée.', code: 'full' }];
@@ -77,19 +78,19 @@ async function staffSave({ edit: e, ref, force }) {
 async function admin(req, b, origin) {
   if (!(await signedIn(req))) return [401, { error: 'auth' }];
   if (req.method === 'GET') {
-    await sweepPaid().catch(e => console.error(e));
+    if (!(await limited('sweep', 1, 45))) await sweepPaid(12).catch(e => console.error(e));
     const k = await manzaKey();
     return [200, `{"bookings":${await allRaw()},"rest":${JSON.stringify({ statuses: STATUSES, config: await getConfig(), manza: !!k, manzaInfo: k ? { end: k.slice(-4), live: k.startsWith('sk_live') } : null })}}`];
   }
   if (b.manzaKey !== undefined) { // one-time connection: once saved, the key is locked
     if (await manzaKey()) return [409, { error: 'Le paiement est déjà connecté et verrouillé. Pour toute modification, contactez Aura Acquisition.' }];
     const key = clean(b.manzaKey, 300);
-    if (!/^sk_(live|test)_[A-Za-z0-9_-]{10,}$/.test(key)) return [400, { error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' }];
+    if (!/^sk_live_[A-Za-z0-9_-]{10,}$/.test(key)) return [400, { error: 'Cette clé ne ressemble pas à une clé Manza (elle commence par sk_live_).' }];
     const t = await testManzaKey(key, origin);
     if (!t.ok) {
       const denied = t.status === 401 || t.status === 403, m = {
         accounts: t.status === 401 ? 'Manza ne reconnaît pas cette clé\u00a0: copiez-la en entier.' : 'Il manque la permission Comptes (Lecture). Créez une nouvelle clé avec cette permission.',
-        none: 'Cette clé ne donne accès à aucun compte. Vérifiez que le compte Manza est bien ouvert.',
+        none: 'Aucun compte en dirhams (MAD) avec cette clé. Vérifiez que le compte Manza est bien ouvert.',
         write: denied ? 'Il manque la permission Sessions de paiement (Écriture). Créez une nouvelle clé avec cette permission.' : 'Manza refuse de créer une page de paiement (' + t.status + '). Vérifiez avec Manza que le paiement par carte est activé sur ce compte.',
         read: 'Il manque la permission Sessions de paiement (Lecture). Créez une nouvelle clé avec cette permission.' };
       return [400, { error: ((!denied && (t.step === 'accounts' || t.step === 'read')) ? 'Manza ne répond pas (' + t.status + '). Réessayez.' : m[t.step]) + ' Rien n’a été enregistré.' }];
@@ -114,23 +115,25 @@ async function admin(req, b, origin) {
     if (STATUSES.includes(b.status) && b.status !== x.status) { x.status = b.status; x.history.push({ at: now(), status: b.status, by: 'admin' }); }
     if (b.adminNote !== undefined) x.adminNote = clean(b.adminNote, 600);
   });
-  return bk ? [200, { booking: bk }] : [404, { error: 'not found' }];
+  return bk ? [200, { booking: bk }] : [404, { error: 'Réservation introuvable.' }];
 }
 
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil((async () => { await sweepPaid(); await cleanup(); })().catch(e => console.error(e))); },
   async fetch(req, env, ctx) {
     const u = new URL(req.url), p = u.pathname.replace(/\/$/, '');
     if (!p.startsWith('/api/')) return env.ASSETS.fetch(req);
     if (!['GET', 'POST'].includes(req.method)) return send([405, { error: 'method' }]);
     try {
       let b = {};
+      if (+req.headers.get('content-length') > 60000) return send([413, { error: 'size' }]);
       if (req.method === 'POST') { const t = await req.text(); if (t.length > 60000) return send([413, { error: 'size' }]); try { b = JSON.parse(t) || {}; } catch { return send([400, { error: 'json' }]); } }
       const ip = req.headers.get('cf-connecting-ip') || 'local';
       if (p === '/api/slots') {
         const q = u.searchParams, dur = Math.min(Math.max(durMin(q.get('dur')), 15), 360), n = Math.min(Math.max(parseInt(q.get('persons')) || 1, 1), 20);
-        ctx.waitUntil(sweepPaid().catch(e => console.error(e)));
         return send([200, await calendar(dur, n)]);
       }
+      if (p === '/api/pay') return send([200, { pay: !!(await manzaKey()) }]);
       if (p === '/api/booking' && req.method === 'POST') return send(await booking(b, ip, u.origin));
       if (p === '/api/admin') return send(await admin(req, b, u.origin));
       if (p === '/api/account') return send(await accountApi(req, b, ip));
