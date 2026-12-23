@@ -43,7 +43,7 @@ async function busyBetween(from, to) {
 // saves the booking only if the slot is still free; two clients can never take the same last place
 export async function createIfFree(b, slot) {
   const row = () => [b.ref, Date.parse(b.createdAt), b.date, b.time, b.status, b.tel, JSON.stringify(b)];
-  if (!slot) { await db().prepare('INSERT INTO bookings(ref,created,date,time,status,tel,data) VALUES(?,?,?,?,?,?,?)').bind(...row()).run(); return true; }
+  if (!slot) { await db().batch([db().prepare('INSERT INTO bookings(ref,created,date,time,status,tel,data) VALUES(?,?,?,?,?,?,?)').bind(...row()), bump()]); return true; }
   for (let i = 0; i < 12; i++) {
     const ver = (await db().prepare("SELECT v FROM kv WHERE k='ver'").first()).v;
     const [cfg, busy] = await Promise.all([getConfig(), busyBetween(b.date, b.date)]);
@@ -57,6 +57,13 @@ export async function createIfFree(b, slot) {
     await new Promise(r => setTimeout(r, 20 + Math.random() * 60 * (i + 1)));
   }
   throw new Error('busy');
+}
+
+// staff check: is there room, ignoring the booking being moved and the "book ahead" delay
+export async function slotFree(b, ref) {
+  const [cfg, busy] = await Promise.all([getConfig(), busyBetween(b.date, b.date)]);
+  if (b.date < casaNow().iso) return true; // writing down a past visit
+  return (freeSlots({ ...cfg, leadMin: -1440, daysAhead: 400 }, busy.filter(x => x.ref !== ref), durMin(b.duration), b.persons || 1, b.date, 1)[b.date] || []).includes(b.time);
 }
 
 /* ---------- availability ---------- */

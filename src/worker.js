@@ -1,6 +1,6 @@
 import { parsePhoneNumberFromString } from 'libphonenumber-js/min';
 import { PRICES } from './catalog.js';
-import { STATUSES, DEFAULT_CFG, clean, now, load, update, allRaw, createIfFree, getConfig, setConfig, calendar, durMin, manzaKey, testManzaKey, createCheckout, refreshPaid, sweepPaid, kvGet, kvPut, limited, db } from './store.js';
+import { STATUSES, DEFAULT_CFG, clean, now, load, update, allRaw, createIfFree, slotFree, getConfig, setConfig, calendar, casaNow, durMin, manzaKey, testManzaKey, createCheckout, refreshPaid, sweepPaid, kvGet, kvPut, limited, db } from './store.js';
 import { accountApi, signedIn } from './auth.js';
 const H = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' };
 const send = ([status, o]) => new Response(typeof o === 'string' ? o : JSON.stringify(o), { status, headers: H });
@@ -31,8 +31,10 @@ async function booking(b, ip, origin) {
     if (!gift && !(iso(b.date) && hm(b.time))) return [400, { error: 'Choisissez un jour et une heure.' }];
     if (!(await manzaKey())) return [503, { error: 'Le paiement par carte sera activé très prochainement. Réservez par WhatsApp en attendant.', code: 'nopay' }];
   }
+  let dur = clean(it.dur, 30);
+  if (!card && Object.hasOwn(PRICES, it.id)) { const o = Object.entries(PRICES[it.id].opts); dur = o[0][0]; if (o.length === 1) { service = PRICES[it.id].name; price = o[0][1]; } }
   const persons = Math.min(Math.max(parseInt(b.persons) || 1, 1), 20);
-  const bk = { ref: newRef(), createdAt: at, channel: card ? 'carte' : 'whatsapp', title: clean(b.title, 20), status, service, serviceId: clean(it.id, 80), duration: clean(it.dur, 30), price, persons, name, tel: ph.number,
+  const bk = { ref: newRef(), createdAt: at, channel: card ? 'carte' : 'whatsapp', title: clean(b.title, 20), status, service, serviceId: clean(it.id, 80), duration: dur, price, persons, name, tel: ph.number,
     date: gift ? '' : iso(b.date) || '', time: gift ? '' : hm(b.time) || '', note: clean(b.note, 600), gift, giftName: clean(b.giftName, 80), giftMsg: clean(b.giftMsg, 300), total: price ? price * persons : null, history: [{ at, status, by: 'client · ' + (card ? 'carte' : 'whatsapp') }] };
   if (await limited('tel:' + bk.tel, 8, 3600) || await limited('ip:' + ip, 40, 3600)) return [429, { error: 'Trop de demandes. Réessayez plus tard ou écrivez-nous sur WhatsApp.' }];
   const slot = !!(bk.date && bk.time);
@@ -48,6 +50,28 @@ async function booking(b, ip, origin) {
     await update(bk.ref, x => { x.status = 'annulé'; x.history.push({ at: now(), status: 'annulé', by: 'erreur Manza' }); });
     return [502, { error: 'Le paiement en ligne est momentanément indisponible. Réessayez dans un instant.' }];
   }
+}
+
+// staff adds a booking (phone, walk-in) or changes one
+async function staffSave({ edit: e, ref, force }) {
+  const old = ref ? await load(clean(ref, 20)) : null;
+  if (ref && !old) return [404, { error: 'Réservation introuvable.' }];
+  const name = clean(e.name, 80), ph = parsePhoneNumberFromString(clean(e.tel, 30).replace(/^00/, '+'), 'MA'), service = clean(e.service, 120), gift = !!old?.gift;
+  if (name.length < 2) return [400, { error: 'Écrivez le nom du client.' }];
+  if (!ph || !ph.isValid()) return [400, { error: 'Numéro de téléphone incorrect.' }];
+  if (!service) return [400, { error: 'Choisissez le soin.' }];
+  if (!gift && !(iso(e.date) && hm(e.time))) return [400, { error: 'Choisissez le jour et l’heure.' }];
+  const total = e.total === '' || e.total == null ? null : Math.min(Math.max(Math.round(Number(e.total)) || 0, 0), 100000);
+  const f = { name, tel: ph.number, note: clean(e.note, 600), ...(gift ? {} : { date: e.date, time: e.time }),
+    // what was paid online stays as it was paid
+    ...(old?.paidAt ? {} : { service, duration: clean(e.duration, 30) || '1 h', ...(gift ? {} : { persons: Math.min(Math.max(parseInt(e.persons) || 1, 1), 20) }), total }) };
+  const next = { ...(old || {}), ...f };
+  const moved = !old || ['date', 'time', 'duration', 'persons'].some(k => old[k] !== next[k]);
+  if (!gift && moved && !force && !(await slotFree(next, old?.ref))) return [409, { error: 'Cette heure est complète, fermée ou bloquée.', code: 'full' }];
+  if (old) return [200, { booking: await update(old.ref, x => { const was = [x.date, x.time].join(' '); Object.assign(x, f); x.history.push({ at: now(), status: x.status, by: 'admin · modifiée' + (was !== [x.date, x.time].join(' ') ? ' (avant : ' + was + ')' : '') }); }) }];
+  const at = now(), bk = { ref: newRef(), createdAt: at, channel: 'equipe', title: '', status: 'confirmé', serviceId: '', price: null, gift: false, giftName: '', giftMsg: '', ...f, history: [{ at, status: 'confirmé', by: 'admin' }] };
+  await createIfFree(bk, false);
+  return [200, { booking: bk }];
 }
 
 async function admin(req, b, origin) {
@@ -79,12 +103,13 @@ async function admin(req, b, origin) {
       capacity: Math.min(Math.max(parseInt(c.capacity) || cur.capacity, 1), 50), open: hm(c.open) || cur.open, close: hm(c.close) || cur.close,
       leadMin: Math.min(Math.max(parseInt(c.leadMin ?? cur.leadMin) || 0, 0), 1440),
       weeklyClosed: Array.isArray(c.weeklyClosed) ? [...new Set(c.weeklyClosed.map(Number).filter(n => n >= 0 && n <= 6))] : cur.weeklyClosed,
-      closedDays: Array.isArray(c.closedDays) ? [...new Set(c.closedDays.map(iso).filter(Boolean))].sort() : cur.closedDays,
-      blocked: c.blocked && typeof c.blocked === 'object' ? Object.fromEntries(Object.entries(c.blocked).filter(([d, v]) => iso(d) && Array.isArray(v) && v.length).map(([d, v]) => [d, [...new Set(v.map(hm).filter(Boolean))].sort()])) : cur.blocked,
+      closedDays: Array.isArray(c.closedDays) ? [...new Set(c.closedDays.map(iso).filter(d => d && d >= casaNow().iso))].sort() : cur.closedDays,
+      blocked: c.blocked && typeof c.blocked === 'object' ? Object.fromEntries(Object.entries(c.blocked).filter(([d, v]) => iso(d) && d >= casaNow().iso && Array.isArray(v) && v.length).map(([d, v]) => [d, [...new Set(v.map(hm).filter(Boolean))].sort()])) : cur.blocked,
       step: DEFAULT_CFG.step, daysAhead: DEFAULT_CFG.daysAhead };
     if (next.weeklyClosed.length === 7 || next.close <= next.open) return [400, { error: 'Il faut au moins un jour ouvert et une heure de fermeture après l’ouverture.' }];
     return [200, { config: await setConfig(next) }];
   }
+  if (b.edit) return await staffSave(b);
   const bk = await update(clean(b.ref, 20), x => {
     if (STATUSES.includes(b.status) && b.status !== x.status) { x.status = b.status; x.history.push({ at: now(), status: b.status, by: 'admin' }); }
     if (b.adminNote !== undefined) x.adminNote = clean(b.adminNote, 600);
