@@ -84,7 +84,7 @@ const rf=$('#resa');if(rf){
     const sv=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:'',price:null},persons:v('#r-nb'),name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
     busy(btn,false);
     if(sv.error){$('#r-err').textContent=sv.error;if(sv.slot&&rcal){rcal.refresh(true);rcal.flag();}return;}const ref=sv.ref;
-    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Titulaire : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
+    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Civilité : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
     openWA(msg,rf);});}
 const cf=$('#contact');if(cf){cf.addEventListener('submit',e=>{e.preventDefault();if(!need(cf))return;const v=id=>$(id).value.trim();
   const msg=`Bonjour Amarok Spa 👋\n${v('#c-msg')}\n\n— ${v('#c-name')}${v('#c-tel')?' · '+v('#c-tel'):''}`;send(msg,cf);});}
