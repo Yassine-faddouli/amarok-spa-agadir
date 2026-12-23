@@ -4,7 +4,9 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 
 // header shadow + mobile bar + reveal
 const hd=$('header.site'),mbar=$('.mbar');
-function onScroll(){hd&&hd.classList.toggle('sc',scrollY>10);mbar&&mbar.classList.toggle('show',scrollY>420);reveal();}
+// the floating bar steps aside while a booking / payment form is on screen
+const forms=$$('#resa,#payform,#contact,#qb,#ty');const inForm=()=>forms.some(f=>{const r=f.getBoundingClientRect();return r.height&&r.top<innerHeight*.75&&r.bottom>innerHeight*.35;});
+function onScroll(){hd&&hd.classList.toggle('sc',scrollY>10);mbar&&mbar.classList.toggle('show',scrollY>420&&!inForm());reveal();}
 function reveal(){const h=innerHeight;$$('.rv-up:not(.in)').forEach(el=>{if(el.getBoundingClientRect().top<h*.92)el.classList.add('in')});}
 addEventListener('scroll',onScroll,{passive:true});setInterval(reveal,700);onScroll();
 
@@ -128,7 +130,7 @@ let lastY=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(hd){const mO
 $$('img[loading]').forEach(i=>{const ok=()=>i.classList.add('ok');if(i.complete&&i.naturalWidth)ok();else{i.addEventListener('load',ok);i.addEventListener('error',ok);}});
 // word reveal for section headlines
 $$('.head h2, .split h2, .why h2, .cta h2, .except h2, .seo h2, .rv-top h2').forEach(h=>{if(h.dataset.split)return;h.dataset.split=1;
-  [...h.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return;}const o=document.createElement('span');o.className='wd';const i=document.createElement('span');i.textContent=w;o.append(i);f.append(o);});n.replaceWith(f);}
+  [...h.childNodes].forEach(n=>{if(n.nodeType===3){const f=document.createDocumentFragment();n.textContent.split(/([ \t\r\n]+)/).forEach(w=>{if(!w)return;if(/^[ \t\r\n]+$/.test(w)){f.append(w);return;}const o=document.createElement('span');o.className='wd';const i=document.createElement('span');i.textContent=w;o.append(i);f.append(o);});n.replaceWith(f);}
   else if(n.nodeType===1&&n.tagName!=='BR'){const o=document.createElement('span');o.className='wd';const i=document.createElement('span');n.replaceWith(o);i.append(n);o.append(i);}});
   h.querySelectorAll('.wd>span').forEach((s,k)=>s.style.transitionDelay=(k*0.05)+'s');
   const host=h.closest('.rv-up');if(!host){h.classList.add('rv-up');}});
