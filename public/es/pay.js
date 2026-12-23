@@ -3,7 +3,7 @@ window.L10N={"Massage & Hammam": "Masaje y hammam", "1 h": "1 h", "Massage 4 mai
 const WA = '212661668427', TR = s => (window.L10N && window.L10N[s]) || s;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dh = n => (n || n === 0) ? Number(n).toLocaleString('es-ES') + ' DH' : '—';
+const dh = n => (n || n === 0) ? Number(n).toString() + ' DH' : '—';
 const frDate = d => d ? new Date(d + 'T12:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }).replace(/\b1 (?=[a-zéû])/, '1 ') : '';
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
@@ -51,7 +51,7 @@ if (form) {
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);
   fetch('/api/pay').then(r => r.json()).then(j => { if (typeof j.pay === 'boolean') { store.set('amk-nopay', !j.pay); closed(!j.pay); } }).catch(() => {});
-  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola, Amarok Spa 👋 Me gustaría regalar un bono: ' + item.name + '. ¿Cómo funciona?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'Mientras tanto, pida su bono regalo por WhatsApp: nosotros nos ocupamos del resto.'; $('#nopay a').lastChild.textContent = 'Pedir por WhatsApp'; }
+  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hola, Amarok Spa 👋 Me gustaría regalar un bono: ' + (item.fr || item.name) + '. ¿Cómo funciona?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'Mientras tanto, pida su bono regalo por WhatsApp: nosotros nos ocupamos del resto.'; $('#nopay a').lastChild.textContent = 'Pedir por WhatsApp'; }
   else $('#nopay a').addEventListener('click', e => { e.preventDefault(); const v = s => $(s).value.trim();
     try { sessionStorage.setItem('amk-prefill', JSON.stringify({ name: v('#p-name'), tel: phone ? phone.e164() || v('#p-tel') : v('#p-tel'), note: v('#p-note'), date: v('#p-date'), time: v('#p-time'), persons: pers.value, dur: item.opts[opt].dur })); } catch (x) {}
     location.href = '/es/reservation/?garde=1&s=' + encodeURIComponent(id) + '#resa'; });
@@ -123,7 +123,7 @@ if (ty) {
         if (!j) { if (!(local && local.ref === ref)) none(); return; }
         const b = { ...(local && local.ref === ref ? local : {}), ...j };
         if (j.status === 'payé' || j.status === 'terminé') { show(b, 'payé'); if (local && local.ref === ref) store.set('amk-last', { ...local, paid: true }); return; }
-        if (j.status === 'paiement a las vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Su reserva está registrada'; $('#m-p').textContent = 'Estamos comprobando su pago y le confirmaremos la cita muy pronto.'; return; }
+        if (j.status === 'paiement à vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Su reserva está registrada'; $('#m-p').textContent = 'Estamos comprobando su pago y le confirmaremos la cita muy pronto.'; return; }
         if (j.status === 'annulé') { show(b, 'non'); $('#m-p').textContent = 'La página de pago se ha cerrado. Puede volver a hacer su reserva. Si se le ha cobrado el importe, llámenos al 06 61 66 84 27.'; $('#m-retry').hidden = true; $('#m-home').hidden = false; return; }
         if (++tries < (j.processing ? 40 : 8)) { show(b, 'wait'); if (j.processing) $('#m-p').textContent = 'Su banco está confirmando el pago. No pague por segunda vez y mantenga esta página abierta.'; setTimeout(check, 3000); }
         else if (j.processing) $('#m-p').textContent = 'Su banco aún no ha respondido. No pague por segunda vez: le confirmaremos la reserva en cuanto llegue el pago.';

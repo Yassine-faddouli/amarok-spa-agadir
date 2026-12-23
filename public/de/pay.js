@@ -51,7 +51,7 @@ if (form) {
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);
   fetch('/api/pay').then(r => r.json()).then(j => { if (typeof j.pay === 'boolean') { store.set('amk-nopay', !j.pay); closed(!j.pay); } }).catch(() => {});
-  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hallo Amarok Spa 👋 Ich möchte gern einen Gutschein verschenken: ' + item.name + '. Wie läuft das ab?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'Bis dahin fragen Sie Ihren Gutschein einfach per WhatsApp an: Wir kümmern uns um den Rest.'; $('#nopay a').lastChild.textContent = 'Per WhatsApp anfragen'; }
+  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hallo Amarok Spa 👋 Ich möchte gern einen Gutschein verschenken: ' + (item.fr || item.name) + '. Wie läuft das ab?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'Bis dahin fragen Sie Ihren Gutschein einfach per WhatsApp an: Wir kümmern uns um den Rest.'; $('#nopay a').lastChild.textContent = 'Per WhatsApp anfragen'; }
   else $('#nopay a').addEventListener('click', e => { e.preventDefault(); const v = s => $(s).value.trim();
     try { sessionStorage.setItem('amk-prefill', JSON.stringify({ name: v('#p-name'), tel: phone ? phone.e164() || v('#p-tel') : v('#p-tel'), note: v('#p-note'), date: v('#p-date'), time: v('#p-time'), persons: pers.value, dur: item.opts[opt].dur })); } catch (x) {}
     location.href = '/de/reservation/?garde=1&s=' + encodeURIComponent(id) + '#resa'; });
@@ -123,7 +123,7 @@ if (ty) {
         if (!j) { if (!(local && local.ref === ref)) none(); return; }
         const b = { ...(local && local.ref === ref ? local : {}), ...j };
         if (j.status === 'payé' || j.status === 'terminé') { show(b, 'payé'); if (local && local.ref === ref) store.set('amk-last', { ...local, paid: true }); return; }
-        if (j.status === 'paiement um vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Ihre Buchung ist eingegangen'; $('#m-p').textContent = 'Wir prüfen Ihre Zahlung und bestätigen Ihnen Ihren Termin sehr bald.'; return; }
+        if (j.status === 'paiement à vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Ihre Buchung ist eingegangen'; $('#m-p').textContent = 'Wir prüfen Ihre Zahlung und bestätigen Ihnen Ihren Termin sehr bald.'; return; }
         if (j.status === 'annulé') { show(b, 'non'); $('#m-p').textContent = 'Die Zahlungsseite ist geschlossen. Sie können neu buchen. Falls Ihr Konto belastet wurde, rufen Sie uns an: 06 61 66 84 27.'; $('#m-retry').hidden = true; $('#m-home').hidden = false; return; }
         if (++tries < (j.processing ? 40 : 8)) { show(b, 'wait'); if (j.processing) $('#m-p').textContent = 'Ihre Bank bestätigt gerade die Zahlung. Bitte zahlen Sie nicht noch einmal und lassen Sie diese Seite geöffnet.'; setTimeout(check, 3000); }
         else if (j.processing) $('#m-p').textContent = 'Ihre Bank hat noch nicht geantwortet. Bitte zahlen Sie nicht noch einmal: Wir bestätigen Ihre Buchung, sobald die Zahlung eingeht.';

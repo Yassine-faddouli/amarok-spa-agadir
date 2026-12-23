@@ -51,7 +51,7 @@ if (form) {
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);
   fetch('/api/pay').then(r => r.json()).then(j => { if (typeof j.pay === 'boolean') { store.set('amk-nopay', !j.pay); closed(!j.pay); } }).catch(() => {});
-  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Amarok Spa 👋 I’d like to give a gift voucher: ' + item.name + '. How does it work?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'In the meantime, ask for your gift voucher on WhatsApp and we’ll take care of the rest.'; $('#nopay a').lastChild.textContent = 'Ask on WhatsApp'; }
+  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Hello Amarok Spa 👋 I’d like to give a gift voucher: ' + (item.fr || item.name) + '. How does it work?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'In the meantime, ask for your gift voucher on WhatsApp and we’ll take care of the rest.'; $('#nopay a').lastChild.textContent = 'Ask on WhatsApp'; }
   else $('#nopay a').addEventListener('click', e => { e.preventDefault(); const v = s => $(s).value.trim();
     try { sessionStorage.setItem('amk-prefill', JSON.stringify({ name: v('#p-name'), tel: phone ? phone.e164() || v('#p-tel') : v('#p-tel'), note: v('#p-note'), date: v('#p-date'), time: v('#p-time'), persons: pers.value, dur: item.opts[opt].dur })); } catch (x) {}
     location.href = '/en/reservation/?garde=1&s=' + encodeURIComponent(id) + '#resa'; });
@@ -123,7 +123,7 @@ if (ty) {
         if (!j) { if (!(local && local.ref === ref)) none(); return; }
         const b = { ...(local && local.ref === ref ? local : {}), ...j };
         if (j.status === 'payé' || j.status === 'terminé') { show(b, 'payé'); if (local && local.ref === ref) store.set('amk-last', { ...local, paid: true }); return; }
-        if (j.status === 'paiement at vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Your booking has been saved'; $('#m-p').textContent = 'We’re checking your payment and will confirm your time slot very soon.'; return; }
+        if (j.status === 'paiement à vérifier') { show(b, 'payé'); $('#m-h').textContent = 'Your booking has been saved'; $('#m-p').textContent = 'We’re checking your payment and will confirm your time slot very soon.'; return; }
         if (j.status === 'annulé') { show(b, 'non'); $('#m-p').textContent = 'The payment page has closed. You can make your booking again. If you’ve been charged, call us on 06 61 66 84 27.'; $('#m-retry').hidden = true; $('#m-home').hidden = false; return; }
         if (++tries < (j.processing ? 40 : 8)) { show(b, 'wait'); if (j.processing) $('#m-p').textContent = 'Your bank is confirming the payment. Please don’t pay a second time, and keep this page open.'; setTimeout(check, 3000); }
         else if (j.processing) $('#m-p').textContent = 'Your bank hasn’t replied yet. Please don’t pay a second time: we’ll confirm your booking as soon as the payment arrives.';

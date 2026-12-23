@@ -50,7 +50,7 @@ if (form) {
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);
   fetch('/api/pay').then(r => r.json()).then(j => { if (typeof j.pay === 'boolean') { store.set('amk-nopay', !j.pay); closed(!j.pay); } }).catch(() => {});
-  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Bonjour Amarok Spa 👋 J’aimerais offrir un bon cadeau : ' + item.name + '. Comment ça se passe ?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'En attendant, demandez votre bon cadeau sur WhatsApp : nous nous occupons du reste.'; $('#nopay a').lastChild.textContent = 'Demander sur WhatsApp'; }
+  if (gift) { $('#nopay a').href = 'https://wa.me/' + WA + '?text=' + encodeURIComponent('Bonjour Amarok Spa 👋 J’aimerais offrir un bon cadeau : ' + (item.fr || item.name) + '. Comment ça se passe ?'); $('#nopay a').target = '_blank'; $('#nopay p').textContent = 'En attendant, demandez votre bon cadeau sur WhatsApp : nous nous occupons du reste.'; $('#nopay a').lastChild.textContent = 'Demander sur WhatsApp'; }
   else $('#nopay a').addEventListener('click', e => { e.preventDefault(); const v = s => $(s).value.trim();
     try { sessionStorage.setItem('amk-prefill', JSON.stringify({ name: v('#p-name'), tel: phone ? phone.e164() || v('#p-tel') : v('#p-tel'), note: v('#p-note'), date: v('#p-date'), time: v('#p-time'), persons: pers.value, dur: item.opts[opt].dur })); } catch (x) {}
     location.href = '/reservation/?garde=1&s=' + encodeURIComponent(id) + '#resa'; });

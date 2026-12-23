@@ -1,6 +1,6 @@
 /* Amarok — phone field: country + number, checked with libphonenumber (lpn.js) */
 (function () {
-  const C = [['MA', 'Marruecos'], ['FR', 'Francia'], ['ES', 'España'], ['BE', 'Bélgica'], ['NL', 'Países Bajos'], ['DE', 'Alemania'], ['IT', 'Italia'], ['GB', 'Reino Unido'], ['CH', 'Suiza'], ['PT', 'Portugal'], ['IE', 'Irlanda'], ['SE', 'Suecia'], ['CA', 'Canadá'], ['US', 'Estados Unidos'], ['DZ', 'Argelia'], ['TN', 'Túnez'], ['SN', 'Senegal'], ['CI', 'Côte d’Ivoire'], ['AE', 'Emiratos Árabes Unidos'], ['SA', 'Arabia Saudí'], ['QA', 'Catar']];
+  const C = [['MA', 'Marruecos'], ['FR', 'Francia'], ['ES', 'España'], ['BE', 'Bélgica'], ['NL', 'Países Bajos'], ['DE', 'Alemania'], ['IT', 'Italia'], ['GB', 'Reino Unido'], ['CH', 'Suiza'], ['PT', 'Portugal'], ['IE', 'Irlanda'], ['SE', 'Suecia'], ['CA', 'Canadá'], ['US', 'Estados Unidos'], ['DZ', 'Argelia'], ['TN', 'Túnez'], ['SN', 'Senegal'], ['CI', 'Costa de Marfil'], ['AE', 'Emiratos Árabes Unidos'], ['SA', 'Arabia Saudí'], ['QA', 'Catar']];
   const flag = cc => cc.replace(/./g, ch => String.fromCodePoint(127397 + ch.charCodeAt(0)));
   window.AmkPhone = function (inp) {
     if (!inp || !window.LPN) return null;
