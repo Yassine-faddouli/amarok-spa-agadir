@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Réservations – Amarok Spa (admin)</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+<style>
+body{padding:0}
+.ad-top{position:sticky;top:0;z-index:20;background:rgba(20,17,14,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.ad-top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:72px;max-width:1360px}
+.ad-top img{height:38px}
+.ad-top .r{display:flex;gap:10px;align-items:center}
+.ad-wrap{max-width:1360px;margin:0 auto;padding:30px 32px 80px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:26px}
+.kpi{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card)}
+.kpi span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold2)}
+.kpi b{display:block;font-family:var(--head);font-weight:400;font-size:32px;color:var(--tx);margin-top:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.bar .filters{margin:0;justify-content:flex-start}
+.bar input{flex:1;min-width:200px;font:inherit;padding:11px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);color:var(--tx);outline:none}
+.list{display:grid;gap:12px}
+.bk{display:grid;grid-template-columns:120px 1.3fr 1.2fr 1fr 150px;gap:16px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:16px 20px;background:var(--card)}
+.bk .ref{font-family:var(--head);color:var(--gold2);font-size:17px}
+.bk .ref small{display:block;font-family:var(--body);font-size:11.5px;color:var(--tx3)}
+.bk b{color:var(--tx);font-weight:500}
+.bk small{color:var(--tx3);font-size:12.5px;display:block;line-height:1.5}
+.bk .who a{color:var(--gold2)}
+.bk select{font:inherit;font-size:13px;padding:9px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);width:100%;color-scheme:dark}
+.st{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;margin-top:6px}
+.st-en-attente{background:rgba(255,255,255,.08);color:var(--tx2)}
+.st-paiement-à-vérifier{background:rgba(226,170,80,.16);color:#f1c27d}
+.st-payé{background:rgba(111,191,115,.16);color:#8fd493}
+.st-annulé{background:rgba(217,110,94,.16);color:#e89a8c}
+.st-terminé{background:rgba(198,162,100,.14);color:var(--gold2)}
+.st.ch{background:transparent;border:1px solid var(--line2);color:var(--tx3)}
+.tabs{display:flex;gap:8px;margin-bottom:22px}.tabs button{font:inherit;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:12px 20px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--tx2);cursor:pointer}.tabs button.on{background:var(--gg);color:var(--ink);border-color:transparent}
+.st-paiement-en-cours{background:rgba(255,255,255,.05);color:var(--tx3)}
+.av{display:grid;grid-template-columns:1fr 1fr;gap:18px}.av .kpi{padding:22px}.av h3{font-family:var(--head);font-weight:400;font-size:22px;color:var(--tx);margin-bottom:6px}.av p{font-size:13.5px;color:var(--tx3);margin-bottom:14px}
+.av label{display:block;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold2);margin:12px 0 6px}
+.av input,.av select{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);color-scheme:dark}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wk label{display:inline-flex;align-items:center;gap:6px;margin:0 8px 0 0;letter-spacing:.05em;text-transform:none;font-size:14px;color:var(--tx2)}
+.tagl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tagl span{display:inline-flex;gap:8px;align-items:center;padding:7px 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px}.tagl button{background:none;border:0;color:#e89a8c;cursor:pointer;font-size:15px}
+.sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin-top:12px}.sl button{padding:8px 0;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}.sl button.off{background:rgba(217,110,94,.18);border-color:#d96e5e;color:#e89a8c;text-decoration:line-through}
+.mz{display:inline-flex;gap:8px;align-items:center;font-size:12.5px;color:var(--tx3)}.mz i{width:8px;height:8px;border-radius:50%;background:#d96e5e}.mz.on i{background:#6fbf73}
+.saved{color:#8fd493;font-size:13px;margin-left:10px}
+@media (max-width:900px){.av{grid-template-columns:1fr}}
+.pz b{display:inline;font-family:inherit;font-size:inherit;margin:0;color:var(--gold2);font-weight:600}.pz p span{font-size:inherit;letter-spacing:0;text-transform:none}
+.empty{text-align:center;padding:60px 20px;color:var(--tx3);border:1px dashed var(--line2);border-radius:18px}
+.login{max-width:420px;margin:12vh auto;padding:0 20px}
+.fgl{margin-top:16px;text-align:center;font-size:13.5px}.fgl a{color:var(--gold2)}
+.ac-n{margin:12px 0 0;font-size:13px;min-height:1em}.ac-n.ok{color:#8fd493}.ac-n.bad{color:#e89a8c}
+.note-in{width:100%;margin-top:8px;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--tx2)}
+@media (max-width:1000px){.bk{grid-template-columns:1fr 1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:600px){.bk{grid-template-columns:1fr}.ad-wrap{padding:20px 16px 80px}.kpi b{font-size:26px}}
+.hint{color:var(--tx3);font-size:13.5px;margin:0 0 16px}
+.day{font-family:var(--head);font-size:20px;color:var(--gold2);margin:16px 0 2px;display:flex;gap:10px;align-items:baseline}.day small{font-family:var(--body);font-size:12.5px;color:var(--tx3)}
+.bk{grid-template-columns:96px 1.2fr 1.3fr 1fr 210px}
+.bk .ref{font-size:24px;color:var(--tx)}.bk .ref small{margin-top:3px}
+.st-confirmé{background:rgba(120,170,220,.16);color:#a5cdf0}
+.st-paiement-à-vérifier,.st-en-attente{background:rgba(226,170,80,.16);color:#f1c27d}
+.acts{display:grid;gap:8px}.acts .r2{display:flex;gap:8px}.acts button{flex:1;font:inherit;font-size:13.5px;font-weight:500;padding:11px 12px;border-radius:12px;border:1px solid var(--line2);background:none;color:var(--tx);cursor:pointer;min-height:44px}
+.acts button.ok{background:var(--gg);color:var(--ink);border-color:transparent}.acts button.no{color:#e89a8c;border-color:rgba(217,110,94,.45)}
+.acts button:disabled{opacity:.5}.acts .note-in{margin:0;min-height:40px}
+.who .wa-l{display:inline-block;margin-top:6px;padding:7px 12px;border-radius:999px;border:1px solid rgba(37,211,102,.45);color:#7fdca2!important;font-size:13px}
+#flt button.al span{background:#f1c27d;color:#1b1612;padding:1px 7px;border-radius:99px}
+.live{border:1px solid var(--line);border-radius:14px;padding:13px 18px;margin-bottom:18px;font-size:14.5px;color:var(--tx2)}.live.ok{border-color:rgba(111,191,115,.45);color:#8fd493}.live.bad{border-color:#d96e5e;color:#e89a8c}
+.dirty{color:#f1c27d}
+.stp{margin:16px 0 0;padding-left:20px;color:var(--tx2);font-size:14px;line-height:1.6}.stp li{margin-bottom:6px}
+#tst{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:#2a231c;border:1px solid var(--line2);color:var(--tx);padding:13px 20px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}#tst.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:1100px){.bk{grid-template-columns:90px 1fr 1fr}.bk .acts{grid-column:1/-1}}
+@media (max-width:600px){.bk{grid-template-columns:1fr;gap:10px}.kpis{gap:10px}.kpi{padding:14px 16px}.ad-top .wrap{height:62px;padding:0 14px}.ad-top img{height:30px}.ad-top .r{gap:6px}.ad-top .btn{padding:9px 12px;font-size:10.5px;letter-spacing:.06em}.mz span{display:none}.tabs{overflow-x:auto;scrollbar-width:none}.tabs button{flex:0 0 auto;padding:12px 15px;letter-spacing:.06em}.bar .filters{flex-wrap:nowrap;overflow-x:auto;max-width:100%}.bar .filters button{flex:0 0 auto}.av label{letter-spacing:.08em}}
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <form class="formcard" id="lf"><img src="/img/logo-gold.png" alt="AMAROK" style="height:44px;margin-bottom:22px">
+    <h2>Réservations</h2><p>Espace privé. Entrez votre mot de passe.</p>
+    <div class="f"><label for="k">Mot de passe</label><input id="k" type="password" autocomplete="current-password" required></div>
+    <p class="ferr" id="le"></p><button class="btn btn-t" type="submit">Se connecter</button>
+    <p class="fgl">Mot de passe oublié ? Contactez Aura Acquisition.</p></form>
+  <form class="formcard" id="rs" hidden><img src="/img/logo-gold.png" alt="AMAROK" style="height:44px;margin-bottom:22px">
+    <h2>Créer le mot de passe</h2><p>Choisissez le mot de passe de l’espace admin (10 caractères minimum). Gardez-le en lieu sûr.</p>
+    <div class="f"><label for="rp">Nouveau mot de passe</label><input id="rp" type="password" autocomplete="new-password" minlength="10" required></div>
+    <div class="f"><label for="rp2">Confirmer</label><input id="rp2" type="password" autocomplete="new-password" minlength="10" required></div>
+    <p class="ferr" id="rs-m"></p><button class="btn btn-t" type="submit">Enregistrer</button></form>
+</div>
+<div id="tst" role="status"></div>
+<div id="app" hidden>
+  <header class="ad-top"><div class="wrap"><img src="/img/logo-gold.png" alt="AMAROK"><div class="r">
+    <span class="mz" id="mz"><i></i><span>Manza</span></span><button class="btn btn-o btn-sm" id="rf">Actualiser</button><button class="btn btn-o btn-sm" id="out">Déconnexion</button></div></div></header>
+  <main class="ad-wrap">
+    <div class="tabs"><button class="on" data-tab="res">Réservations</button><button data-tab="av">Disponibilités</button><button data-tab="pay">Paiement</button><button data-tab="acct">Compte</button></div>
+    <div id="tab-res">
+    <div class="kpis"><div class="kpi"><span>Aujourd’hui</span><b id="k1">0</b></div><div class="kpi"><span>À confirmer</span><b id="k2">0</b></div><div class="kpi"><span>À venir</span><b id="k3">0</b></div><div class="kpi"><span>Encaissé</span><b id="k4">0 DH</b></div></div>
+    <p class="hint" id="f-hint"></p>
+    <div class="bar"><div class="filters" id="flt"></div><input id="q" type="search" placeholder="Rechercher un nom, un téléphone, une référence…"><button class="btn btn-o btn-sm" id="csv" type="button">Exporter (Excel)</button></div>
+    <div class="list" id="list"></div>
+    </div>
+    <div id="tab-av" hidden><p class="live" id="c-live" role="status"></p><div class="av">
+      <div class="kpi"><h3>Horaires &amp; places</h3><p>Le site propose seulement les heures libres selon ces réglages.</p>
+        <label for="c-cap">Clients en même temps (cabines / masseuses)</label><input id="c-cap" type="number" min="1" max="50" style="width:110px">
+        <label>Horaires</label><div class="row"><select id="c-open"></select><span>→</span><select id="c-close"></select></div>
+        <label>Réserver au minimum</label><div class="row"><select id="c-lead"><option value="0">Immédiatement</option><option value="30">30 min avant</option><option value="60">1 h avant</option><option value="120">2 h avant</option><option value="240">4 h avant</option><option value="1440">La veille</option></select></div>
+        <label>Jours ouverts (coché = ouvert)</label><div class="row wk" id="c-wk"></div><p class="ferr" id="c-warn" role="alert"></p></div>
+      <div class="kpi"><h3>Fermer une journée</h3><p>Jour férié, congé, événement privé… plus aucune réservation ce jour-là.</p>
+        <div class="row"><input type="date" id="c-day"><button class="btn btn-o btn-sm" type="button" id="c-add">Fermer ce jour</button></div><div class="tagl" id="c-days"></div></div>
+      <div class="kpi" style="grid-column:1/-1"><h3>Bloquer des heures</h3><p>Choisissez un jour puis touchez les heures à bloquer (en rouge = bloqué).</p>
+        <div class="row"><input type="date" id="c-bday"></div><div class="sl" id="c-slots"></div></div>
+    </div><div style="margin-top:20px"><button class="btn btn-t" id="c-save" type="button">Enregistrer les disponibilités</button><span class="saved" id="c-ok"></span></div></div>
+    <div id="tab-pay" hidden><div class="av">
+      <div class="kpi pz" style="grid-column:1/-1;max-width:760px"><h3>Paiement par carte (Manza)</h3>
+        <p id="pz-state">Chargement…</p>
+        <div id="pz-form"><label for="pz-key">Clé API Manza</label>
+        <div class="row"><input id="pz-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_…" style="flex:1;min-width:260px"><button class="btn btn-t btn-sm" type="button" id="pz-go">Connecter</button></div>
+        <ol class="stp"><li>Ouvrez le compte Manza <b>d’Amarok</b> : Paramètres → Développeur → Clés API → Créer.</li><li>Permissions : <b>Sessions de paiement</b> (Lecture + Écriture) et <b>Comptes</b> (Lecture), rien d’autre. Adresses IP : laisser vide.</li><li>Copiez la clé, collez-la ici, puis touchez <b>Connecter</b>. Le site teste la clé avant de l’enregistrer.</li></ol></div>
+        <p class="ferr" id="pz-err"></p>
+      </div></div></div>
+    <div id="tab-acct" hidden><div class="av">
+      <div class="kpi"><h3>Mot de passe</h3><p>Choisissez votre propre mot de passe (10 caractères minimum).</p>
+        <label for="ac-p">Nouveau mot de passe</label><input id="ac-p" type="password" autocomplete="new-password" style="width:100%">
+        <label for="ac-p2">Confirmer</label><input id="ac-p2" type="password" autocomplete="new-password" style="width:100%">
+        <div style="margin-top:16px"><button class="btn btn-t btn-sm" type="button" id="ac-ps">Changer le mot de passe</button></div>
+        <p class="ac-n" id="ac-pn"></p></div>
+    </div></div>
+  </main>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dh=n=>(n||n===0)?Number(n).toLocaleString('fr-FR')+' DH':'—';
+const cls=s=>'st st-'+String(s).replace(/\s+/g,'-');
+let KEY='',DATA=[],STATUSES=[],F='avenir',CFG=null;
+const ACT=['payé','confirmé','paiement à vérifier','en attente','terminé'],TODO=['en attente','paiement à vérifier'];
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Casablanca',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const act=b=>ACT.includes(b.status),FL={
+  jour:['Aujourd’hui',b=>act(b)&&b.date===today(),'Les clients attendus aujourd’hui, dans l’ordre des heures.'],
+  avenir:['À venir',b=>act(b)&&!b.gift&&b.date>=today(),'Toutes les réservations à partir d’aujourd’hui, jour par jour.'],
+  conf:['À confirmer',b=>TODO.includes(b.status),'Demandes reçues par WhatsApp. Touchez « Confirmer » pour bloquer l’heure, puis prévenez le client.'],
+  cad:['Bons cadeaux',b=>act(b)&&b.gift,'Bons cadeaux payés ou demandés.'],
+  passe:['Passées',b=>act(b)&&!b.gift&&b.date&&b.date<today(),'Les anciennes réservations.'],
+  non:['Annulées / non payées',b=>!act(b),'« Paiement en cours » : le client n’a pas terminé son paiement. L’heure est libérée après 20 minutes.'],
+  tous:['Tout',()=>true,'Toutes les réservations, les plus récentes en premier.']};
+let TT;const toast=m=>{const t=$('#tst');t.textContent=m;t.classList.add('on');clearTimeout(TT);TT=setTimeout(()=>t.classList.remove('on'),3200);};
+const fday=(d,o)=>new Date(d+'T12:00').toLocaleDateString('fr-FR',o||{weekday:'long',day:'numeric',month:'long'});
+try{KEY=sessionStorage.getItem('amk-admin')||''}catch(e){}
+async function api(method,body){const r=await fetch('/api/admin',{method,headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(r.status===401)throw new Error('auth');if(!r.ok){const x=await r.json().catch(()=>({}));const e=new Error('server');e.msg=x.error;throw e;}const j=await r.json();return j.rest?{bookings:j.bookings,...j.rest}:j;}
+async function load(){try{const j=await api('GET');DATA=j.bookings;STATUSES=j.statuses;CFG=j.config;drawPay(j.manza,j.manzaInfo);fillCfg();$('#login').hidden=true;$('#app').hidden=false;render();loadAcct();}catch(e){$('#login').hidden=false;$('#app').hidden=true;if(e.message==='auth'&&KEY)$('#le').textContent='Session terminée. Reconnectez-vous.';else if(e.message==='auth'){}else $('#le').textContent='Erreur serveur, réessayez.';}}
+const waMsg=b=>{const w=b.date?` le ${fday(b.date)}${b.time?' à '+b.time.replace(':','h'):''}`:'';const n=(b.name||'').split(' ')[0];
+  if(b.gift)return `Bonjour ${n}, nous vous écrivons au sujet de votre bon cadeau ${b.service} (réf. ${b.ref}).`;
+  if(['confirmé','payé'].includes(b.status))return `Bonjour ${n}, votre réservation est confirmée : ${b.service}${w}. Référence ${b.ref}. À bientôt chez Amarok Spa !`;
+  return `Bonjour ${n}, nous avons bien reçu votre demande : ${b.service}${w} (réf. ${b.ref}).`;};
+const ACTS={'en attente':[['confirmé','Confirmer','ok'],['annulé','Annuler','no']],'paiement à vérifier':[['payé','Paiement reçu','ok'],['annulé','Annuler','no']],
+  'confirmé':[['terminé','Venu et payé','ok'],['annulé','Annuler','no']],'payé':[['terminé','Client venu','ok'],['annulé','Annuler','no']],
+  'paiement en cours':[['annulé','Annuler','no']],'terminé':[['*','Remettre en réservé','']],'annulé':[['*','Rétablir','']]};
+const back=b=>b.paidAt?'payé':b.channel==='carte'&&b.status==='annulé'?'paiement en cours':'confirmé';
+function card(b){
+  const tel=String(b.tel||'').replace(/[^\d+]/g,'');const wa=tel.replace(/^\+/,'').replace(/^0/,'212');const hr=b.gift?'🎁':b.time?esc(b.time.replace(':','h')):'—';
+  const got=new Date(b.createdAt).toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+  return `<div class="bk"><div class="ref">${hr}<small>${esc(b.ref)}</small></div>
+    <div class="who"><b>${esc(b.name)}</b><small><a href="tel:${esc(tel)}">${esc(b.tel)}</a></small><a class="wa-l" href="https://wa.me/${esc(wa)}?text=${encodeURIComponent(waMsg(b))}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>${b.note?`<small>« ${esc(b.note)} »</small>`:''}</div>
+    <div><b>${esc(b.service)}</b><small>${[b.duration,b.persons+(b.persons>1?' personnes':' personne'),b.title].filter(Boolean).map(esc).join(' · ')}</small><small>${b.gift?'Pour '+esc(b.giftName)+(b.giftMsg?' : « '+esc(b.giftMsg)+' »':''):b.date?esc(fday(b.date)):'Date à fixer'}</small><small>Reçue le ${got}</small></div>
+    <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span><small style="margin-top:6px">${b.channel==='whatsapp'?'Demande WhatsApp · paie sur place':b.paidAt?'Payé en ligne'+(b.card?' · '+esc(b.card):''):'Paiement en ligne'}</small></div>
+    <div class="acts"><div class="r2">${(ACTS[b.status]||[]).map(([t,l,c])=>`<button type="button" class="${c}" data-ref="${esc(b.ref)}" data-to="${esc(t==='*'?back(b):t)}">${l}</button>`).join('')}</div><input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" aria-label="Note interne" value="${esc(b.adminNote||'')}"></div></div>`;
+}
+function render(){
+  const q=$('#q').value.trim().toLowerCase(),n=k=>DATA.filter(FL[k][1]).length;
+  $('#flt').innerHTML=Object.keys(FL).map(k=>`<button type="button" data-f="${k}" class="${!q&&k===F?'on':''}${k==='conf'&&n(k)?' al':''}">${FL[k][0]} <span>${n(k)}</span></button>`).join('');
+  $('#k1').textContent=n('jour');$('#k2').textContent=n('conf');$('#k3').textContent=n('avenir');
+  $('#k4').textContent=dh(DATA.filter(b=>b.status==='payé'||b.status==='terminé').reduce((a,b)=>a+(b.total||0),0));
+  $('#f-hint').textContent=q?'Recherche dans toutes les réservations.':FL[F][2];
+  let rows=q?DATA.filter(b=>[b.ref,b.name,b.tel,b.service,b.giftName].join(' ').toLowerCase().includes(q)):DATA.filter(FL[F][1]);
+  if(!rows.length){$('#list').innerHTML=`<div class="empty">${q?'Aucun résultat.':F==='jour'?'Aucun client prévu aujourd’hui.':F==='conf'?'Rien à confirmer. Tout est à jour ✓':'Aucune réservation ici pour le moment.'}</div>`;return;}
+  const byDay=!q&&['jour','avenir','passe'].includes(F);
+  if(byDay){const s=F==='passe'?-1:1;rows=[...rows].sort((a,b)=>s*a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));}
+  let last='',h='';const t=today();
+  for(const b of rows){if(byDay&&b.date!==last){last=b.date;const c=rows.filter(x=>x.date===last).length;const d=fday(last);h+=`<div class="day">${last===t?'Aujourd’hui':d.charAt(0).toUpperCase()+d.slice(1)}<small>${c} réservation${c>1?'s':''}</small></div>`;}h+=card(b);}
+  $('#list').innerHTML=h;
+}
+// the password never leaves this page: only a slow-to-compute proof of it is sent
+const acct=(b,k)=>fetch('/api/account',{method:b?'POST':'GET',headers:{'Content-Type':'application/json',...(k?{'x-admin-key':k}:{})},body:b?JSON.stringify(b):undefined}).then(async r=>{const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||'Erreur, réessayez.');return j});
+async function proof(pw){const {salt}=await acct();const E=new TextEncoder();const k=await crypto.subtle.importKey('raw',E.encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:E.encode(salt),iterations:310000},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+const setKey=k=>{KEY=k;try{k?sessionStorage.setItem('amk-admin',k):sessionStorage.removeItem('amk-admin')}catch(x){}};
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lf button'),m=$('#le');m.textContent='';b.disabled=true;
+  try{const j=await acct({op:'login',proof:await proof($('#k').value)});$('#k').value='';setKey(j.token);await load();}catch(x){m.textContent=x.message;}b.disabled=false;});
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){F=b.dataset.f;render();}});
+$('#q').addEventListener('input',render);
+$('#list').addEventListener('click',async e=>{const x=e.target.closest('button[data-to]');if(!x)return;const b=DATA.find(o=>o.ref===x.dataset.ref),to=x.dataset.to;
+  if(to==='annulé'&&!confirm(b.paidAt?'Annuler la réservation de '+b.name+' ? Elle est déjà payée : le remboursement se fait dans Manza, pas ici.':'Annuler la réservation de '+b.name+' ?'))return;
+  x.disabled=true;try{const j=await api('POST',{ref:b.ref,status:to});Object.assign(b,j.booking);render();toast(to==='annulé'?'Réservation annulée':to==='confirmé'?'Confirmée ✓ Pensez à prévenir le client sur WhatsApp.':'Enregistré ✓');}catch(z){x.disabled=false;toast('Erreur, réessayez.');}});
+$('#list').addEventListener('change',async e=>{const n=e.target.closest('input[data-note]');if(!n)return;try{await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;toast('Note enregistrée ✓');}catch(x){toast('Erreur, réessayez.');}});
+// new bookings appear by themselves: every 10 min, and when the page is opened again; never while a note is being typed
+let LASTR=Date.now();async function auto(min){if(!KEY||$('#app').hidden||document.hidden||Date.now()-LASTR<min||document.activeElement?.closest?.('#list'))return;LASTR=Date.now();
+  try{const j=await api('GET');const k=DATA.length;DATA=j.bookings;render();if(DATA.length>k)toast('Nouvelle réservation reçue');}catch(e){}}
+setInterval(()=>auto(590000),60000);document.addEventListener('visibilitychange',()=>auto(60000));
+$('#rf').onclick=async()=>{try{const j=await api('GET');DATA=j.bookings;drawPay(j.manza,j.manzaInfo);render();toast('À jour ✓');}catch(e){toast('Erreur, réessayez.');}};
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['res','av','pay','acct'].forEach(t=>$('#tab-'+t).hidden=b.dataset.tab!==t);});
+let MZI=null;function drawPay(on,info){MZI=info;const st=$('#pz-state');$('#mz').classList.toggle('on',!!on);$('#mz span').textContent=on?'Paiement par carte actif':'Paiement par carte non connecté';
+  if(on){st.innerHTML='<span style="color:#8fd493">● Connecté.</span> Clé se terminant par <b>…'+esc(info.end)+'</b>'+(info.live?'':' (clé de test)')+'. Chaque réservation crée sa page de paiement et se confirme toute seule.<br><span style="color:var(--tx3)">Connexion verrouillée. Pour toute modification, contactez Aura Acquisition.</span>';$('#pz-form').hidden=true;}
+  else{st.innerHTML='<span style="color:#e89a8c">● Non connecté.</span> Collez la clé API Manza d’Amarok pour activer le paiement par carte. <b>Attention : la connexion se fait une seule fois, elle est ensuite verrouillée.</b>';$('#pz-form').hidden=false;}}
+$('#pz-go').onclick=async()=>{const k=$('#pz-key').value.trim();$('#pz-err').textContent='';if(!k)return;if(!confirm('Connecter cette clé ? Elle sera verrouillée et ne pourra plus être modifiée depuis le tableau de bord.'))return;$('#pz-go').disabled=true;$('#pz-go').textContent='Vérification…';
+  try{const r=await fetch('/api/admin',{method:'POST',headers:{'x-admin-key':KEY,'Content-Type':'application/json'},body:JSON.stringify({manzaKey:k})});const j=await r.json();
+    if(!r.ok)$('#pz-err').textContent=j.error||'Erreur.';else{$('#pz-key').value='';drawPay(true,j.manzaInfo);}}catch(e){$('#pz-err').textContent='Connexion impossible, réessayez.';}
+  $('#pz-go').disabled=false;$('#pz-go').textContent='Connecter';};
+const HRS=[];for(let m=6*60;m<=24*60;m+=30)HRS.push(`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`.replace('24:00','23:59'));
+const WD=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
+function fillCfg(){if(!CFG)return;$('#c-cap').value=CFG.capacity;
+  $('#c-open').innerHTML=HRS.map(h=>`<option ${h===CFG.open?'selected':''}>${h}</option>`).join('');$('#c-close').innerHTML=HRS.map(h=>`<option ${h===CFG.close?'selected':''}>${h}</option>`).join('');
+  $('#c-lead').value=String(CFG.leadMin);
+  $('#c-wk').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" value="${d}" ${CFG.weeklyClosed.includes(d)?'':'checked'}>${WD[d]}</label>`).join('');
+  drawDays();drawSlots();warnCfg();liveCheck();}
+function drawDays(){$('#c-days').innerHTML=CFG.closedDays.length?CFG.closedDays.map(d=>`<span>${new Date(d+'T12:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'})}<button data-rm="${d}" aria-label="Retirer">×</button></span>`).join(''):'<span style="border:0;color:var(--tx3)">Aucun jour fermé</span>';}
+function drawSlots(){const d=$('#c-bday').value;if(!d){$('#c-slots').innerHTML='';return;}const bl=CFG.blocked[d]||[];const out=[];
+  const toM=t=>+t.slice(0,2)*60+ +t.slice(3);for(let m=toM(CFG.open);m<toM(CFG.close);m+=30){const t=`${String(m/60|0).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`;out.push(`<button type="button" data-t="${t}" class="${bl.includes(t)?'off':''}">${t.replace(':','h')}</button>`);}
+  $('#c-slots').innerHTML=out.join('');}
+$('#c-add').onclick=()=>{const d=$('#c-day').value;if(d&&!CFG.closedDays.includes(d)){CFG.closedDays.push(d);CFG.closedDays.sort();drawDays();}};
+$('#c-days').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(b){CFG.closedDays=CFG.closedDays.filter(x=>x!==b.dataset.rm);drawDays();}});
+$('#c-bday').addEventListener('change',drawSlots);
+$('#c-slots').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const d=$('#c-bday').value,t=b.dataset.t;const bl=new Set(CFG.blocked[d]||[]);bl.has(t)?bl.delete(t):bl.add(t);CFG.blocked[d]=[...bl];b.classList.toggle('off');});
+function warnCfg(){const n=document.querySelectorAll('#c-wk input:checked').length,o=$('#c-open').value,c=$('#c-close').value;
+  const m=!n?'Attention : tous les jours sont fermés. Aucun client ne peut réserver. Cochez les jours ouverts, puis enregistrez.':c<=o?'Attention : l’heure de fermeture doit être après l’heure d’ouverture. Aucun client ne peut réserver.':'';$('#c-warn').textContent=m;return m;}
+['c-wk','c-open','c-close'].forEach(i=>$('#'+i).addEventListener('change',warnCfg));
+// what clients see right now on the site
+async function liveCheck(){const el=$('#c-live');try{const j=await (await fetch('/api/slots?dur=1%20h&fresh=1',{cache:'no-store'})).json();const d=Object.keys(j.days).sort().find(k=>j.days[k].length);
+  el.className='live '+(d?'ok':'bad');el.textContent=d?'● Le site accepte les réservations. Prochaine heure libre : '+fday(d)+' à '+j.days[d][0].replace(':','h')+'.':'● Aucun client ne peut réserver en ce moment : aucune heure libre. Vérifiez les jours ouverts et les horaires, puis enregistrez.';}catch(e){el.className='live';el.textContent='';}}
+const dirty=()=>{$('#c-ok').className='saved dirty';$('#c-ok').textContent='Modifications non enregistrées';};
+$('#tab-av').addEventListener('change',e=>{if(e.target.id!=='c-day'&&e.target.id!=='c-bday')dirty();});
+$('#c-add').addEventListener('click',()=>{if($('#c-day').value)dirty();});$('#tab-av').addEventListener('click',e=>{if(e.target.closest('[data-rm],#c-slots [data-t]'))dirty();});
+$('#c-save').onclick=async()=>{const w=warnCfg();if(w){alert(w);return;}CFG.capacity=+$('#c-cap').value;CFG.open=$('#c-open').value;CFG.close=$('#c-close').value;CFG.leadMin=+$('#c-lead').value;CFG.weeklyClosed=[...document.querySelectorAll('#c-wk input:not(:checked)')].map(x=>+x.value);
+  try{const j=await api('POST',{config:CFG});CFG=j.config;fillCfg();$('#c-ok').className='saved';$('#c-ok').textContent='Enregistré ✓';setTimeout(()=>$('#c-ok').textContent='',2500);}catch(e){alert('Erreur, réessayez.');}};
+$('#out').onclick=async()=>{try{await acct({op:'logout'},KEY)}catch(e){}setKey('');location.reload();};
+$('#csv').onclick=()=>{const cols=['ref','createdAt','status','channel','title','name','tel','service','duration','persons','price','total','date','time','gift','giftName','note','adminNote'];
+  const csv=[cols.join(';'),...DATA.map(b=>cols.map(c=>'"'+String(b[c]??'').replace(/"/g,'""')+'"').join(';'))].join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));a.download='reservations-amarok.csv';a.click();};
+const note=(el,m,ok)=>{el.textContent=m;el.className='ac-n '+(ok?'ok':'bad')};
+const pwBad=(a,b)=>a.length<10?'10 caractères minimum.':a!==b?'Les deux mots de passe ne sont pas identiques.':'';
+const ST=(location.hash.match(/^#setup=([0-9a-f]{48})$/)||[])[1];
+$('#rs').addEventListener('submit',async e=>{e.preventDefault();const p=$('#rp').value,m=$('#rs-m'),x=pwBad(p,$('#rp2').value);if(x){m.textContent=x;return}
+  try{const j=await acct({op:'setup',token:ST,proof:await proof(p)});history.replaceState(null,'','/admin/');$('#rs').hidden=true;$('#lf').hidden=false;setKey(j.token);load();}catch(z){m.textContent=z.message}});
+function loadAcct(){}
+$('#ac-ps').onclick=async()=>{const p=$('#ac-p').value,el=$('#ac-pn'),x=pwBad(p,$('#ac-p2').value);if(x)return note(el,x,false);
+  if(!confirm('Changer le mot de passe ? L’ancien ne fonctionnera plus.'))return;
+  try{const j=await acct({op:'password',proof:await proof(p)},KEY);setKey(j.token);$('#ac-p').value=$('#ac-p2').value='';note(el,'Mot de passe changé ✓',true)}catch(z){note(el,z.message,false)}};
+if(ST){$('#lf').hidden=true;$('#rs').hidden=false;}else if(KEY)load();
+}
+</script>
+</body>
+</html>

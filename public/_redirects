@@ -1,0 +1,15 @@
+/1666-2/ /le-meilleur-spa-agadir/ 301
+/1666-2 /le-meilleur-spa-agadir/ 301
+/estetheque/ /esthetique/ 301
+/estetheque /esthetique/ 301
+/category/actualites/ /blog/ 301
+/category/actualites /blog/ 301
+/feed/ /blog/ 301
+/feed /blog/ 301
+/accueil/ / 301
+/accueil / 301
+/category/* /blog/ 301
+/author/* / 301
+/sitemap_index.xml /sitemap.xml 301
+/wp-sitemap.xml /sitemap.xml 301
+/index.html / 301
