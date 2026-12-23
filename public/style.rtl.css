@@ -885,3 +885,4 @@ footer a[href^="tel:"],.clist a[href^="tel:"]{display:inline-block}
 .f .lb,.qb label,.dl dt,.addr small,.addr .link,.post small,.meta,.sum-dl .tot dt,.gopt i,.pics .badge,.refbox span,.cal-w span{font-size:13px}.stats div span,.scard .tag,.pcard .tag{font-size:12px}
 .psteps li.on{font-size:12px}
 @media (min-width:901px){.shots{-webkit-mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.16) 12%,rgba(0,0,0,.7) 34%,#000 56%);mask-image:linear-gradient(270deg,transparent 0%,rgba(0,0,0,.16) 12%,rgba(0,0,0,.7) 34%,#000 56%)}}
+@media (max-width:349px){.hero .rating{font-size:11.5px;gap:7px;padding:8px 12px;white-space:nowrap}}

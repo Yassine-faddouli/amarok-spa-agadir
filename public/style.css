@@ -864,3 +864,4 @@ p>.link+.link{margin-inline-start:14px}
 @media (min-width:1251px){.posts:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}}
 
 .js:not(.ld) .slide:nth-child(n+2),.js:not(.ld) .except>.bg{background-image:none!important}
+@media (max-width:349px){.hero .rating{font-size:11.5px;gap:7px;padding:8px 12px;white-space:nowrap}}
