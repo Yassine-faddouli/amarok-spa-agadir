@@ -5,11 +5,12 @@ export const STATUSES = ['paiement en cours', 'paiement à vérifier', 'en atten
 const DB = 'db.json';
 const PUT = { access: 'private', contentType: 'application/json', addRandomSuffix: false };
 // null = the file does not exist; any other failure throws (never mistake an outage for an empty agenda)
+// (files over ~1 KB come back compressed with a weak tag W/"…", which a conditional write refuses: strip it)
 async function readRaw(p) {
   const r = await get(p, { access: 'private', useCache: false });
   if (!r) return null;
   if (r.statusCode !== 200) throw new Error('blob ' + r.statusCode);
-  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag };
+  return { data: JSON.parse(await new Response(r.stream).text()), etag: r.blob.etag.replace(/^W\//, '') };
 }
 async function readJSON(p) { const r = await readRaw(p); return r && r.data; }
 const write = (p, o) => put(p, JSON.stringify(o), { ...PUT, allowOverwrite: true });
