@@ -105,7 +105,7 @@ if (ty) {
     }
   };
   $('#m-print').addEventListener('click', () => print());
-  if (!ref) { $('#m-none').hidden = false; $('#m-dl').hidden = true; $('#m-title').textContent = 'Réservation introuvable'; $('#m-h').textContent = ''; $('#m-p').textContent = ''; $('#m-ics').hidden = $('#m-print').hidden = true; }
+  if (!ref) { $('#m-none').hidden = false; $('#m-home').hidden = false; document.querySelector('.ty-check').hidden = $('#m-h').hidden = $('#m-p').hidden = true; document.querySelector('.psteps').hidden = true; $('#m-ics').parentNode.hidden = true; $('#m-dl').hidden = true; $('#m-title').textContent = 'Réservation introuvable'; $('#m-h').textContent = ''; $('#m-p').textContent = ''; $('#m-ics').hidden = $('#m-print').hidden = true; }
   else {
     if (local && local.ref === ref) show(local, 'wait');
     let tries = 0;
