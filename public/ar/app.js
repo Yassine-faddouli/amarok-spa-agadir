@@ -16,6 +16,7 @@ const mnav=$('.mnav'),scrim=$('.scrim');
 const bg=$('.burger');function nav(o){if(!mnav||mnav.classList.contains('open')===o)return;mnav.classList.toggle('open',o);scrim&&scrim.classList.toggle('open',o);if(bg){bg.setAttribute('aria-expanded',o);setTimeout(()=>(o?$('[data-close]',mnav):bg).focus({preventScroll:true}),60);}}
 $('.burger')&&($('.burger').onclick=()=>nav(true));$$('[data-close]').forEach(b=>b.onclick=()=>nav(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')nav(false)});
+mnav&&mnav.addEventListener('click',e=>{const a=e.target.closest('a');if(a&&a.hash&&a.pathname===location.pathname)nav(false);}); // a link to this same page: close the menu to show it
 
 // languages: same page, same choices
 $$('.lng').forEach(l=>{const b=$('.lng-b',l),set=o=>{l.classList.toggle('open',o);b.setAttribute('aria-expanded',o);};
@@ -130,6 +131,9 @@ $$('.filters').forEach(f=>{const grid=f.nextElementSibling;f.querySelectorAll('b
 // toast
 const toast=$('.toast');let tt;function showToast(m,bad){if(!toast)return;$('span',toast).textContent=m;$('i',toast).textContent=bad?'!':'✓';toast.classList.toggle('bad',!!bad);toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),4200);}
 window.__toast=showToast;
+// an error leaves as soon as the client corrects it, and never hides the page while he fills the form
+const calm=()=>{toast&&toast.classList.contains('bad')&&toast.classList.remove('show')};addEventListener('pointerdown',calm);
+['input','change','click'].forEach(v=>document.addEventListener(v,e=>{const f=e.target.closest&&e.target.closest('form');if(v!=='click')calm();if(f)setTimeout(()=>{$$('.err',f).forEach(i=>{if(i.value&&i.value.trim())i.classList.remove('err')});const m=$('#r-err',f);if(m&&!$('.err',f))m.textContent='';});},true));
 // quick booking (home)
 const qb=$('#qb');if(qb){const qs=$('#qb-soin'),qpay=$('[data-ch=carte]',qb);let qch='whatsapp';$$('[data-ch]',qb).forEach(b=>b.addEventListener('click',()=>{qch=b.dataset.ch;}));const qsync=()=>{qpay.hidden=!canPay(qs);};qs.addEventListener('change',qsync);qsync();
   qb.addEventListener('submit',e=>{e.preventDefault();const ch=(e.submitter&&e.submitter.dataset.ch)||qch;const nb=parseInt($('#qb-nb').value)||1;
