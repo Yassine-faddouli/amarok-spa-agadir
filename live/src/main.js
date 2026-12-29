@@ -1,17 +1,19 @@
 // Amarok Spa on Cloudflare: everything added around the original program (base.js).
 // WhatsApp code, card payment that follows the Manza key, phone alerts, and the owner's safeguards.
-// Free names used here come from base.js: zt env, x limited, ne phone, g clean, _ Manza key, dt load, A update, H settings, nt busy bookings, ot free slots, ie minutes, Yt slot free, lt signed in, R now, O date
+// Free names used here come from base.js: zt env, x limited, ne phone, g clean, _ Manza key, dt load, A update, H settings, nt busy bookings, ot free slots, ie minutes, Yt slot free, lt signed in as the owner, or the original sign-in page, R now, O date
 import { otpApi, otpTel } from './otp-server.js';
 import { alerts } from './alerts.js';
+import { team } from './team.js';
 import verif from './verif.js.txt';
 import resa from './resa.js.txt';
 import alertes from './alertes.js.txt';
+import equipe from './equipe.js.txt';
 import sw from './sw.js.txt';
 import adminUi from './admin-ui.js.txt';
 import badge from './badge.png';
 import { T } from './texts.js';
 
-const key = () => zt.OTP_API_KEY || '', ring = alerts({ db: () => zt.DB, any: () => !!zt.PUSH_TEST });
+const key = () => zt.OTP_API_KEY || '', ring = alerts({ db: () => zt.DB, any: () => !!zt.PUSH_TEST }), staff = team({ db: () => zt.DB });
 const PAGES = new Set(['/', '/hammam', '/massage', '/pack-massage-hammam', '/offrez-un-package', '/offrir-un-massage', '/nos-bons-cadeaux', '/services', '/reservation', '/payer']);
 let seen = 0; // "connected" is remembered for a minute; "not connected" never, so a new key shows at once
 const card = async () => { if (Date.now() - seen < 6e4) return true; try { if (await _()) { seen = Date.now(); return true; } } catch (e) { console.error(e); } return false; };
@@ -29,7 +31,7 @@ async function adminPage(e, env) {
   // WhatsApp code: verified or not
   t = swap(t, '<small><a href="tel:${esc(tel)}">${esc(b.tel)}</a></small>', "<small><a href=\"tel:${esc(tel)}\">${esc(b.tel)}</a></small>${b.telOk===true?'<small class=\"vk\">✓ Numéro vérifié</small>':b.telOk===false&&b.status==='en attente'?'<small class=\"vk no\">Numéro non vérifié : appelez d’abord</small>':''}");
   t = swap(t, '<div class="acts"><div class="r2', "<div class=\"acts${b.telOk===false&&b.status==='en attente'?' cf':''}\">${b.telOk===false&&b.status==='en attente'?`<a class=\"cl\" href=\"tel:${esc(tel)}\">Appeler</a>`:''}<div class=\"r2");
-  t = swap(t, '</style>', '.who .vk{display:block;width:max-content;max-width:100%;margin-top:8px;padding:7px 12px;border-radius:12px;background:#1F3323;color:#A5DDA9;font-weight:600;font-size:13px}.who .vk.no{background:#38290F;color:#F1C27D}.acts .cl{display:flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:8px;border-radius:12px;background:#C6A264;color:#201A12;font-weight:600;font-size:14px;text-decoration:none}.acts.cf .ok{background:none!important;color:inherit!important;border:1px solid #8A7246!important}#al-top{margin-bottom:26px}#al-top[hidden]{display:none}#al-top{padding:22px 18px}#al-top h3{margin:0 0 8px}#al-top p,#al-set p{color:var(--tx3);font-size:14px;line-height:1.6;margin:0}#al-top .row,#al-set .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#al-top b,#al-set b{display:inline;margin:0;font:inherit;font-weight:600;color:var(--gold2)}#al-set .al-ok{letter-spacing:0;text-transform:none;font-size:inherit;color:#8fd493}</style>');
+  t = swap(t, '</style>', '.who .vk{display:block;width:max-content;max-width:100%;margin-top:8px;padding:7px 12px;border-radius:12px;background:#1F3323;color:#A5DDA9;font-weight:600;font-size:13px}.who .vk.no{background:#38290F;color:#F1C27D}.acts .cl{display:flex;align-items:center;justify-content:center;min-height:44px;margin-bottom:8px;border-radius:12px;background:#C6A264;color:#201A12;font-weight:600;font-size:14px;text-decoration:none}.acts.cf .ok{background:none!important;color:inherit!important;border:1px solid #8A7246!important}#al-top{margin-bottom:26px}#al-top[hidden]{display:none}#al-top{padding:22px 18px}#al-top h3{margin:0 0 8px}#al-top p,#al-set p{color:var(--tx3);font-size:14px;line-height:1.6;margin:0}#al-top .row,#al-set .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}#al-top b,#al-set b{display:inline;margin:0;font:inherit;font-weight:600;color:var(--gold2)}#tm .row b{display:block;margin:0;font:inherit;font-weight:600;font-size:16px;color:var(--tx)}#tm .pp{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 0;border-top:1px solid var(--line)}#tm .pp>div:first-child{flex:1 1 170px;min-width:0}#tm .pp b{display:block;margin:0;font:inherit;font-weight:600;font-size:16px;color:var(--tx)}#tm .pp small{color:var(--tx3);font-size:13px}#tm .pp .row{flex-wrap:nowrap}#tm form{display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:14px}#tm form>div{flex:1;min-width:0}#tm form label{margin-top:0}#tm form input{width:100%}#tm form .btn{flex:none;min-height:48px}#cd{margin:auto;border:1px solid var(--line2);border-radius:20px;padding:24px 22px;width:min(440px,calc(100vw - 24px));background:#1F1A16;box-shadow:0 24px 70px rgba(0,0,0,.6);color:var(--tx)}#cd::backdrop{background:rgba(0,0,0,.72)}#cd h2{font-family:var(--head);font-weight:400;font-size:26px;margin:0 0 16px}#cd p{font-size:14px;line-height:1.6;color:var(--tx2);margin:14px 0 0}#cd .cod{font:700 27px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;text-align:center;padding:18px 6px;margin:0;border-radius:14px;border:1px solid var(--line2);color:var(--gold2);white-space:nowrap;user-select:all;-webkit-user-select:all}@media(max-width:359px){#cd .cod{font-size:22px}}#cd .row{display:grid;gap:10px;margin-top:18px}#cd .row .btn{width:100%;justify-content:center}.hs{margin-top:8px;font-size:12.5px;color:var(--tx3)}.hs summary{cursor:pointer;min-height:32px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px}.hs p{margin:4px 0 0;line-height:1.7}@media(max-width:700px){.tabs.s3 button:first-child,.staff #add{grid-column:1/-1}.staff #add{width:100%}}#al-set .al-ok{letter-spacing:0;text-transform:none;font-size:inherit;color:#8fd493}</style>');
   // card payment follows the key
   t = swap(t, 'Collez la clé API Manza d’Amarok pour activer le paiement par carte.', 'Collez la clé API Manza d’Amarok : dès qu’elle est acceptée, les boutons «\u00a0payer par carte\u00a0» apparaissent tout seuls sur le site.');
   t = swap(t, 'Chaque réservation crée sa page de paiement et se confirme toute seule.', 'Les boutons «\u00a0payer par carte\u00a0» sont sur le site. Chaque réservation payée se confirme toute seule.');
@@ -40,7 +42,20 @@ async function adminPage(e, env) {
   t = swap(t, '<link rel="icon"', '<link rel="manifest" href="/otp/admin.webmanifest"><meta name="theme-color" content="#1A1613"><meta name="apple-mobile-web-app-title" content="Amarok Spa"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon"');
   t = swap(t, '<div id="tab-res">', '<div id="tab-res"><div class="kpi" id="al-top" hidden></div>');
   t = swap(t, '<div id="tab-acct" hidden><div class="av">', '<div id="tab-acct" hidden><div class="av"><div class="kpi" id="al-set"></div>');
-  t = swap(t, '<script src="/catalog.js', '<script src="/otp/alertes.js?v=1"></script><script src="/catalog.js');
+  t = swap(t, '<script src="/catalog.js', '<script src="/otp/alertes.js?v=1"></script><script src="/otp/equipe.js?v=1"></script><script src="/catalog.js');
+  // the team: a password or a personal code, and only what each person may use
+  t = swap(t, 'Entrez votre mot de passe.</p>', 'Entrez votre mot de passe ou votre code personnel.</p>');
+  t = swap(t, 'Mot de passe oublié ? Contactez Aura Acquisition.', 'Code perdu ? Demandez-en un nouveau au propriétaire.<br>Mot de passe oublié ? Contactez Aura Acquisition.');
+  t = swap(t, '<label for="k">Mot de passe</label>', '<label for="k">Mot de passe ou code personnel</label>');
+  t = swap(t, "await acct({op:'login',proof:await proof($('#k').value)})", "await acct(await logBody($('#k').value))");
+  t = swap(t, 'STATUSES=j.statuses;CFG=j.config;', 'STATUSES=j.statuses;CFG=j.config;meDraw(j.me);');
+  t = swap(t, '<div class="kpi" id="al-set"></div>', '<div class="kpi" id="al-set"></div><div class="kpi" id="tm"></div>');
+  t = swap(t, '<div class="kpi"><h3>Mot de passe</h3>', '<div class="kpi own"><h3>Mot de passe</h3>');
+  t = swap(t, "$('#k4').textContent=dh(", "$('#k4').textContent=!ME.owner?DATA.filter(b=>act(b)&&!b.gift&&b.date===tomorrow()).length:dh(");
+  t = swap(t, ":'Paiement en ligne'}</small></div>", ":'Paiement en ligne'}</small>${hist(b)}</div>");
+  t = swap(t, 'drawDays();drawSlots();warnCfg();liveCheck();}', "drawDays();drawSlots();warnCfg();liveCheck();cfgBy();}");
+  t = swap(t, '<span class="saved" id="c-ok"></span></div>', '<span class="saved" id="c-ok"></span><p class="hint" id="c-by"></p></div>');
+  t = swap(t, 'else if(KEY)load();', "else(async()=>{if(KEY)await load();if(!LINK)return;if($('#app').hidden){$('#k').value=LINK;$('#lf').requestSubmit()}else if(ME.owner)toast('Vous êtes connecté comme propriétaire. Déconnectez-vous pour essayer ce code.')})();");
   t = swap(t, "if(ST){$('#lf').hidden=true;", adminUi + "\nif(ST){$('#lf').hidden=true;");
   t = swap(t, "$('#app').hidden=false;render();", "$('#app').hidden=false;render();alCheck();");
   return new Response(t, { status: 200, headers: h });
@@ -77,12 +92,29 @@ globalThis.__amk = {
       b: `${who}${b.date ? ', ' + day(b.date) + (b.time ? ' à ' + b.time.replace(':', 'h') : '') : ''}${b.persons > 1 ? ', ' + b.persons + ' personnes' : ''}${b.total ? '. ' + b.total + ' DH' : ''}${!paid && b.telOk === false ? '. Numéro non vérifié.' : ''}` }, site || zt.SITE_URL || 'https://amarokspa.ma'));
   },
   clean: () => Math.random() < .004 ? ring.clean() : null,
-  alert: async (e, b, site) => !await lt(e) ? [401, { error: 'auth' }] : ring.page(e.method, b, site, { t: 'Alertes activées', b: 'Vous serez prévenu ici à chaque nouvelle réservation.', g: 'hello' }),
+  alert: async (e, b, site) => { const me = await __amk.who(e); return !me ? [401, { error: 'auth' }] : ring.page(e.method, b, site, { t: 'Alertes activées', b: 'Vous serez prévenu ici à chaque nouvelle réservation.', g: 'hello' }, me.id); },
+  // who is signed in: { owner: true }, { id, name } for someone of the team, or null
+  who: async e => await lt(e) ? { owner: true } : staff.who(e.headers.get('x-admin-key')),
+  // what someone of the team may do: the bookings and the opening hours. The rest belongs to the owner
+  no: b => b.manzaKey !== undefined || !(b.config || b.edit || b.ref),
+  // sign-in with a personal code, and the owner's list of people. null = the original program answers
+  async account(e, b, ip) {
+    if (e.method === 'GET' && !e.headers.get('x-admin-key')) { const [s, j] = await or(e, b, ip); return [s, { ...j, code: await staff.salt() }]; }
+    if (b.op === 'login') {
+      if (!b.code) return null; const k = ['tcode:' + ip, 'tcodd:' + ip];
+      if (await x(k[0], 10, 600) || await x(k[1], 40, 86400)) return [429, { error: 'Trop d’essais. Réessayez dans 10 minutes.' }];
+      const token = await staff.login(b.code); if (token) { await zt.DB.batch(k.map(n => zt.DB.prepare('DELETE FROM rl WHERE k = ?').bind(n))); return [200, { token }]; }
+      const r = await or(e, b, ip); return r[0] === 401 ? [401, { error: 'Ce code n’est plus valable. Demandez-en un nouveau au propriétaire.' }] : r; // the owner's password can look like a code
+    }
+    const me = await __amk.who(e); if (!me) return null;
+    if (me.owner) return staff.manage(b);
+    return b.op === 'logout' ? [200, { ok: true }] : [403, { error: 'Cette action est réservée au propriétaire.' }];
+  },
 
   // every page file stays as it is; what changes is added or removed on the way to the visitor
   async page(e, env, path) {
     if (path.startsWith('/otp/')) {
-      if (path === '/otp/verif.js') return file(verif); if (path === '/otp/resa.js') return file(resa); if (path === '/otp/alertes.js') return file(alertes);
+      if (path === '/otp/verif.js') return file(verif); if (path === '/otp/resa.js') return file(resa); if (path === '/otp/alertes.js') return file(alertes); if (path === '/otp/equipe.js') return file(equipe);
       if (path === '/otp/alerte.js') return file(sw, undefined, { 'Service-Worker-Allowed': '/admin/', 'Cache-Control': 'no-cache' });
       if (path === '/otp/badge.png') return file(badge, 'image/png', { 'Cache-Control': 'public, max-age=86400' });
       if (path === '/otp/admin.webmanifest') return file(JSON.stringify({ name: 'Amarok Spa, réservations', short_name: 'Amarok Spa', id: '/admin/', start_url: '/admin/', scope: '/admin/', display: 'standalone', background_color: '#1A1613', theme_color: '#1A1613', lang: 'fr', icons: [192, 512].map(n => ({ src: `/img/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) }), 'application/manifest+json');
