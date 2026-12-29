@@ -77,12 +77,15 @@ const rf=$('#resa');if(rf){
   const P=new URLSearchParams(location.search),q=P.get('soin'),qs0=P.get('s');{const s=$('#r-soin');const hit=qs0&&[...s.options].find(o=>o.dataset.s===qs0)||q&&[...s.options].find(o=>o.text===q);if(hit)s.value=hit.value;}
   const soin=$('#r-soin'),note=$('#r-cardnote'),payB=$('[data-ch=carte]',rf);
   const nbS=$('#r-nb');const rph=window.AmkPhone&&window.AmkPhone($('#r-tel'));const itemOf=()=>window.CATALOG&&window.CATALOG[slugOf(soin)];let di=0;const durOf=()=>{const c=itemOf();return c?(c.opts[di]||c.opts[0]).dur:'1 h';};
+  // several people: the price of each one and the total, on the page and in the message
+  const pri=p=>+nbS.value>1?p+' DH par personne, total '+p*nbS.value+' DH':p+' DH';
+  const tot=()=>{let e=$('#r-tot');if(!e){e=document.createElement('p');e.id='r-tot';e.className='hint';e.style.cssText='margin:-4px 0 14px;color:var(--gold2)';e.setAttribute('aria-live','polite');$('#r-durs-w').after(e);}const c=itemOf(),n=+nbS.value,p=c&&(c.opts[di]||c.opts[0]).price;e.hidden=!(p&&n>1);e.textContent=p?n+' × '+p+' DH = '+n*p+' DH':'';};
   const drawDur=()=>{di=0;const c=itemOf(),w=$('#r-durs-w');w.hidden=!(c&&c.opts.length>1);$('#r-durs').innerHTML=w.hidden?'':c.opts.map((o,i)=>`<label><input type="radio" name="rdur" value="${i}" ${i?'':'checked'}><span>${o.lbl||o.dur} · ${o.price} DH</span></label>`).join('');};drawDur();
   const sync=()=>{const ok=!soin.value||canPay(soin);payB.hidden=!ok;note.hidden=ok;};
   // coming back from the card page: keep what was already typed
   try{const p=JSON.parse(sessionStorage.getItem('amk-prefill')||'null');if(p&&P.get('garde')){sessionStorage.removeItem('amk-prefill');const set=(id,v)=>{if(v)$(id).value=v;};set('#r-name',p.name);set('#r-tel',p.tel);set('#r-msg',p.note);set('#r-date',p.date);set('#r-time',p.time);if(p.persons)nbS.value=String(Math.min(+p.persons||1,6));const c=itemOf(),i=c?c.opts.findIndex(o=>o.dur===p.dur):-1;if(i>0){di=i;$$('#r-durs input')[i].checked=true;}}}catch(e){}
   const rcal=window.AmkCal&&$('#r-cal')?window.AmkCal($('#r-cal'),{dateInput:$('#r-date'),timeInput:$('#r-time'),getDur:durOf,getPersons:()=>parseInt(nbS.value)||1}):null;
-  $('#r-durs').addEventListener('change',e=>{di=+e.target.value;rcal&&rcal.refresh();});soin.addEventListener('change',()=>{sync();drawDur();rcal&&rcal.refresh();});nbS.addEventListener('change',()=>rcal&&rcal.refresh());sync();
+  ['#r-durs','#r-soin','#r-nb'].forEach(k=>$(k).addEventListener('change',()=>setTimeout(tot)));setTimeout(tot);$('#r-durs').addEventListener('change',e=>{di=+e.target.value;rcal&&rcal.refresh();});soin.addEventListener('change',()=>{sync();drawDur();rcal&&rcal.refresh();});nbS.addEventListener('change',()=>rcal&&rcal.refresh());sync();
   let ch='whatsapp';$$('[data-ch]',rf).forEach(b=>b.addEventListener('click',()=>{ch=b.dataset.ch;}));
   rf.addEventListener('submit',async e=>{e.preventDefault();ch=(e.submitter&&e.submitter.dataset.ch)||ch;
     const miss='Merci de remplir les champs marqués *.';if(!soin.value||!$('#r-name').value.trim()||!$('#r-tel').value.trim()){need(rf);$('#r-err').textContent=miss;window.__toast(miss,1);return;}
@@ -97,7 +100,7 @@ const rf=$('#resa');if(rf){
     const sv=await saveBooking({channel:'whatsapp',title:tit,item:{id:slugOf(soin),name:soin.value,dur:itemOf()?durOf():''},persons:v('#r-nb'),name:v('#r-name'),tel:telV,date:v('#r-date'),time:v('#r-time'),note:v('#r-msg'),website:''});
     busy(btn,false);
     if(sv.error){$('#r-err').textContent=sv.error;if(sv.slot&&rcal){rcal.refresh(true);rcal.flag();}return;}const ref=sv.ref;
-    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Civilité : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${itemOf()?(itemOf().fr||itemOf().name)+' ('+durOf()+' · '+(itemOf().opts[di]||itemOf().opts[0]).price+' DH)':soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
+    const msg=`Bonjour Amarok Spa 👋\nDemande de réservation — réf. ${ref}\n• Civilité : ${tit}\n• Nom & prénom : ${v('#r-name')}\n• Téléphone : ${telP}\n• Nombre de personnes : ${v('#r-nb')}\n• Date souhaitée : ${fr(v('#r-date'))}\n• Heure souhaitée : ${v('#r-time').replace(':','h')}\n• Je voudrais : ${itemOf()?(itemOf().fr||itemOf().name)+' ('+durOf()+' · '+pri((itemOf().opts[di]||itemOf().opts[0]).price)+')':soin.value}${v('#r-msg')?'\n• Message : '+v('#r-msg'):''}\nMerci !`;
     openWA(msg,rf);});}
 const cf=$('#contact');if(cf){cf.addEventListener('submit',e=>{e.preventDefault();if(!need(cf))return;const v=id=>$(id).value.trim();
   const msg=`Bonjour Amarok Spa 👋\n${v('#c-msg')}\n\n— ${v('#c-name')}${v('#c-tel')?' · '+v('#c-tel'):''}`;send(msg,cf);});}

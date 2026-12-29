@@ -8,6 +8,8 @@
   const slug = () => { const o = $('r-soin').selectedOptions[0]; return o && o.dataset.s || ''; }, val = i => ($(i) || {}).value || '', url = new URL(location.href);
   let sent = false; const keep = () => { if (sent || !(val('r-name') || val('r-tel') || val('r-date') || val('r-msg'))) return; const c = f.querySelector('.tel select'), d = f.querySelector('input[name=rdur]:checked'), t = f.querySelector('input[name=tit]:checked');
     st(K, { at: Date.now(), soin: $('r-soin').value, s: slug(), di: d ? +d.value : 0, name: val('r-name'), tel: val('r-tel'), cc: c ? c.value : '', note: val('r-msg'), date: val('r-date'), time: val('r-time'), persons: val('r-nb'), tit: t ? t.value : '' }); };
+  // a gift voucher has no day or hour: its own page asks for whom it is
+  $('r-soin').addEventListener('change', () => { if (slug() !== 'bon-cadeau') return; $('r-soin').selectedIndex = 0; const l = document.documentElement.lang.slice(0, 2); location.href = (l === 'fr' ? '' : '/' + l) + '/nos-bons-cadeaux/'; });
   const old = st(K), nav = (performance.getEntriesByType('navigation')[0] || {}).type, back = nav === 'reload' || nav === 'back_forward' || document.wasDiscarded;
   if (old && Date.now() - old.at < 72e5) {
     const here = url.searchParams.get('s'), whole = back || !here || here === old.s, u = new URL(url), item = (window.CATALOG || {})[old.s];
@@ -39,8 +41,8 @@
   };
   // replaces the direct jump to WhatsApp by the "Demande envoyée" screen
   window.__amkSent = (msg, form, openWA) => {
-    if (!last) return openWA(msg, form); const L = last, d = O.box(' end'), T = O.t, e = document.createElement('b'); last = null; const c = (window.CATALOG || {})[L.b.item && L.b.item.id], z = c && c.opts.find(o => o.dur === L.b.item.dur); e.textContent = z ? c.name + ' · ' + (z.lbl || z.dur) : L.b.item && L.b.item.name || ''; // the length he chose, not the whole price list
-    const when = L.b.date ? new Date(L.b.date + 'T12:00').toLocaleDateString(document.documentElement.lang + (document.documentElement.lang === 'ar' ? '-MA' : ''), { weekday: 'long', day: 'numeric', month: 'long' }) + ', ' + L.b.time : '';
+    if (!last) return openWA(msg, form); const L = last, d = O.box(' end'), T = O.t, e = document.createElement('b'); last = null; const c = (window.CATALOG || {})[L.b.item && L.b.item.id], z = c && c.opts.find(o => o.dur === L.b.item.dur); e.textContent = z ? c.name + ' · ' + (z.lbl || z.dur) : ($('r-soin').selectedOptions[0] || {}).text || L.b.item && L.b.item.name || ''; // the length he chose, not the whole price list
+    const lg = document.documentElement.lang.slice(0, 2), when = L.b.date ? new Date(L.b.date + 'T12:00').toLocaleDateString({ fr: 'fr-FR', en: 'en-GB', ar: 'ar-MA' }[lg] || lg, { weekday: 'long', day: 'numeric', month: 'long' }).replace(/\b1 (?=[a-zéû])/, lg === 'fr' ? '1er ' : '1 ') + (lg === 'ar' ? '، ' : ', ') + (lg === 'fr' ? L.b.time.replace(':', 'h') : L.b.time) : '';
     d.innerHTML = `<div class="tp" style="justify-content:flex-end"><button type="button" class="cx" data-x aria-label="${T('x')}">${O.I.x}</button></div><div class="big">${O.I.ok}</div><h2>${T('done')}</h2>${O.badge(L.ok)}<b class="rf" dir="ltr">${L.ref.replace(/[^\w-]/g, '')}</b><p class="s"></p><p>${T(L.ok ? 'dv' : 'dn')}</p>${L.ok ? `<a class="bt w" target="_blank" rel="noopener">${O.I.chat}${T('wa')}</a>` : ''}`;
     d.querySelector('.s').append(e, document.createElement('br'), when); const a = d.querySelector('a.w'); if (a) a.href = 'https://wa.me/212661668427?text=' + encodeURIComponent(msg);
     // once sent, closing gives a clean form, so the same booking is not sent twice

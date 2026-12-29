@@ -20,7 +20,9 @@ x='if(t.paid)return await A(e.ref,r=>{if(r.paidAt)return!1;r.status="pay\\xE9",r
 sub(x,x.replace('return await A(','{let q=!1,z=await A(').replace('if(r.paidAt)return!1;','if(r.paidAt)return q=!1;q=!0;')[:-1]+';q&&__amk.tell(z);return z}')
 sub('w(a==="/api/admin"?await a0(e,o,d.origin):','w(a==="/api/admin"?await a0(e,o,d.origin):a==="/api/alert"?await __amk.alert(e,o,d.origin):')
 sub('await $t(),await tr()','await $t(),await tr(),await __amk.clean()')
-sub('__amkOtp.tel(','__amk.tel('); sub('__amkOtp.page(','__amk.page('); sub('__amkOtp.api(','__amk.otp(')
+sub('__amkOtp.tel(','__amk.tel('); sub('__amkOtp.page(','__amk.page('); sub('__amkOtp.api(o,i)','__amk.otp(o,i,$I)')
+# limits count one IPv6 block as one visitor
+sub('let i=e.headers.get("cf-connecting-ip")||"local";','let $I=e.headers.get("cf-connecting-ip")||"local",i=__amk.net($I);')
 # the team: each person has a code, sees the bookings and the hours, and his name is kept in the history
 sub('async function a0(e,t,r){if(!await lt(e))return[401,{error:"auth"}];','async function a0(e,t,r){let $me=await __amk.who(e);if(!$me)return[401,{error:"auth"}];let $by=$me.owner?"admin":$me.name;if(!$me.owner&&e.method!=="GET"&&__amk.no(t))return[403,{error:"Cette action est r\\xE9serv\\xE9e au propri\\xE9taire."}];')
 sub('config:await H(),manza:!!a,manzaInfo:a?{','config:await H(),me:$me.owner?{owner:!0}:{owner:!1,name:$me.name},manza:!!a,manzaInfo:a&&$me.owner?{')
@@ -29,6 +31,7 @@ sub('a.history.push({at:O(),status:t.status,by:"admin"})','a.history.push({at:O(
 sub('by:"admin \\xB7 modifi\\xE9e"+(','by:$by+" \\xB7 modifi\\xE9e"+('); sub('let v=[f.date,f.time].join(" ");','let v=[f.date,f.time].join(" "),$p=f.total;')
 sub('" (avant : "+v+")":"")','" (avant : "+v+")":"")+($p!==f.total?" (prix avant : "+($p==null?"aucun":$p+" DH")+")":"")')
 sub('i={...o,capacity:','i={...o,by:$by,at:O(),capacity:')
+sub('if(t.config){let a=t.config,o=await H(),','if(t.config){let $o=await H();if($o.at&&$o.at!==t.config.at)return[409,{code:"cfg",error:"Ces r\\xE9glages viennent d\\u2019\\xEAtre modifi\\xE9s par "+($o.by==="admin"?"le propri\\xE9taire":$o.by)+". Voici la derni\\xE8re version : refaites votre changement."}];let a=t.config,o=$o,')
 sub('a==="/api/account"?await or(e,o,i):','a==="/api/account"?await __amk.account(e,o,i)||await or(e,o,i):'); sub('{error:"Mot de passe incorrect."}','{error:"Mot de passe ou code incorrect."}')
 k='export{A2 as default};'; assert b.count(k)==1; open('dist/worker.js','w',encoding='utf8',newline='').write(b.replace(k,a+k))
 P

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico?v=cd2785bf" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=d6d72748">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/work-sans.woff2?v=94621f7a" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/playfair.woff2?v=55dee710" crossorigin>
-<link rel="stylesheet" href="/style.css?v=89356247">
+<link rel="stylesheet" href="/style.css?v=6224efa8">
 <style>@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=94621f7a) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=55dee710) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=678d258f) format('woff2')}
@@ -194,7 +194,7 @@ dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:50}.
     </div></div>
   </main>
 </div>
-<script src="/catalog.js?v=7cedf2bf"></script>
+<script src="/catalog.js?v=8bd299dd"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -241,18 +241,20 @@ function card(b){
     <div><b>${b.total?dh(b.total):'Prix à confirmer'}</b><br><span class="${cls(b.status)}">${esc(b.status)}</span><small style="margin-top:6px">${b.channel==='whatsapp'?'Demande WhatsApp · paiement sur place':b.channel==='equipe'?'Ajoutée par l’équipe · paiement sur place':b.paidAt?'Payé en ligne'+(b.card?' · '+esc(b.card):''):'Paiement en ligne'}</small></div>
     <div class="acts"><div class="r2 n${(ACTS[b.status]||[]).length+(['annulé','terminé'].includes(b.status)?0:1)}">${(ACTS[b.status]||[]).map(([t,l,c])=>`<button type="button" class="${c}" data-ref="${esc(b.ref)}" data-to="${esc(t==='*'?back(b):t)}">${l}</button>`).join('')}${['annulé','terminé'].includes(b.status)?'':`<button type="button" class="ed" data-ed="${esc(b.ref)}">Modifier</button>`}</div><input class="note-in" data-note="${esc(b.ref)}" placeholder="Note interne" aria-label="Note interne" value="${esc(b.adminNote||'')}"></div></div>`;
 }
+let REDO=0;const flat=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function render(){
-  const q=$('#q').value.trim().toLowerCase(),n=k=>DATA.filter(FL[k][1]).length;
+  const q=flat($('#q').value.trim()),n=k=>DATA.filter(FL[k][1]).length;
   $('#flt').innerHTML=Object.keys(FL).map(k=>`<button type="button" data-f="${k}" class="${!q&&k===F?'on':''}${k==='conf'&&n(k)?' al':''}">${FL[k][0]} <span>${n(k)}</span></button>`).join('');
   $('#k1').textContent=n('jour');$('#k2').textContent=n('conf');$('#k3').textContent=n('avenir');
   const mo=today().slice(0,7);$('#k4').textContent=dh(DATA.filter(b=>(b.status==='payé'||b.status==='terminé')&&(b.paidAt||b.date||b.createdAt).slice(0,7)===mo).reduce((a,b)=>a+(b.total||0),0));
   $('#f-hint').textContent=q?'Recherche dans toutes les réservations.':FL[F][2];
-  let rows=q?DATA.filter(b=>{const t=q.replace(/[\s.\-]/g,'').replace(/^(00212|\+212|0)(?=\d{2})/,'');return [b.ref,b.name,b.service,b.giftName].join(' ').toLowerCase().includes(q)||(/^\+?\d{3,}$/.test(t)&&String(b.tel).includes(t));}):DATA.filter(FL[F][1]);
+  let rows=q?DATA.filter(b=>{const t=q.replace(/[\s.\-]/g,'').replace(/^(00212|\+212|0)(?=\d{2})/,'');return flat([b.ref,b.name,b.service,b.giftName].join(' ')).includes(q)||(/^\+?\d{3,}$/.test(t)&&String(b.tel).includes(t));}):DATA.filter(FL[F][1]);
   if(!rows.length){$('#list').innerHTML=`<div class="empty">${q?'Aucun résultat.':F==='jour'?'Aucun client prévu aujourd’hui.':F==='conf'?'Rien à confirmer. Tout est à jour ✓':'Aucune réservation ici pour le moment.'}</div>`;return;}
   const byDay=!q&&['jour','avenir','passe'].includes(F);
   if(byDay){const s=F==='passe'?-1:1;rows=[...rows].sort((a,b)=>s*a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));}
   let last='',h='';const t=today();
   for(const b of rows){if(byDay&&b.date!==last){last=b.date;const c=rows.filter(x=>x.date===last).length;const d=fday(last);h+=`<div class="day">${last===t?'Aujourd’hui':d.charAt(0).toUpperCase()+d.slice(1)}<small>${c} réservation${c>1?'s':''}</small></div>`;}h+=card(b);}
+  const f=document.activeElement;clearTimeout(REDO);if(f&&f.matches('#list input[data-note]')&&f.value!==f.defaultValue){REDO=setTimeout(render,400);return;} // someone is typing: the list waits
   $('#list').innerHTML=h;
 }
 // the password never leaves this page: only a slow-to-compute proof of it is sent
@@ -266,13 +268,13 @@ $('#flt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){
 $('#q').addEventListener('input',render);
 $('#list').addEventListener('click',async e=>{const w=e.target.closest('[data-ed]');if(w)return openD(DATA.find(o=>o.ref===w.dataset.ed));const x=e.target.closest('button[data-to]');if(!x)return;const b=DATA.find(o=>o.ref===x.dataset.ref),to=x.dataset.to;
   if(to==='annulé'&&!confirm(b.paidAt?'Annuler la réservation de '+b.name+' ? Elle est déjà payée : le remboursement se fait dans Manza, pas ici.':'Annuler la réservation de '+b.name+' ?'))return;
-  x.disabled=true;try{const j=await api('POST',{ref:b.ref,status:to});Object.assign(b,j.booking);render();toast(to==='annulé'?'Réservation annulée':to==='confirmé'?'Confirmée ✓ Pensez à prévenir le client sur WhatsApp.':'Enregistré ✓');}catch(z){x.disabled=false;oops(z);}});
-$('#list').addEventListener('change',async e=>{const n=e.target.closest('input[data-note]');if(!n)return;try{await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;toast('Note enregistrée ✓');}catch(x){oops(x);}});
+  x.disabled=true;try{const j=await api('POST',{ref:b.ref,status:to});Object.assign(b,j.booking);render();to==='annulé'||to==='confirmé'?tellClient(b,to):toast('Enregistré ✓');}catch(z){x.disabled=false;oops(z);}});
+$('#list').addEventListener('change',async e=>{const n=e.target.closest('input[data-note]');if(!n)return;try{await api('POST',{ref:n.dataset.note,adminNote:n.value});DATA.find(b=>b.ref===n.dataset.note).adminNote=n.value;n.defaultValue=n.value;toast('Note enregistrée ✓');}catch(x){oops(x);}});
 // new bookings appear by themselves: every 10 min, and when the page is opened again; never while a note is being typed
 let LASTR=Date.now();async function auto(min){if(!KEY||$('#app').hidden||document.hidden||Date.now()-LASTR<min||document.activeElement?.closest?.('#list')||$('#dg').open)return;LASTR=Date.now();
   try{const j=await api('GET');const k=DATA.length;DATA=j.bookings;render();if(DATA.length>k)toast('Nouvelle réservation reçue');}catch(e){}}
 setInterval(()=>auto(290000),60000);document.addEventListener('visibilitychange',()=>auto(60000));
-$('#rf').onclick=async()=>{try{const j=await api('GET');DATA=j.bookings;drawPay(j.manza,j.manzaInfo);render();toast('À jour ✓');}catch(e){oops(e);}};
+$('#rf').onclick=async()=>{try{const j=await api('GET');DATA=j.bookings;if(!UNS){CFG=j.config;fillCfg();}drawPay(j.manza,j.manzaInfo);render();toast('À jour ✓');}catch(e){oops(e);}};
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['res','av','pay','acct'].forEach(t=>$('#tab-'+t).hidden=b.dataset.tab!==t);});
 let MZI=null;function drawPay(on,info){MZI=info;const st=$('#pz-state');$('#mz').classList.toggle('on',!!on);$('#mz span').textContent=on?'Paiement par carte actif':'Paiement par carte non connecté';
   if(on){st.innerHTML='<span style="color:#8fd493">● Connecté.</span> Clé se terminant par <b style="white-space:nowrap">…'+esc(info.end)+'</b>'+(info.live?'':' (clé de test)')+'. Chaque réservation crée sa page de paiement et se confirme toute seule.<br><span style="color:var(--tx3)">Connexion verrouillée. Pour toute modification, contactez Aura Acquisition.</span>';$('#pz-form').hidden=true;}
@@ -307,7 +309,7 @@ let UNS=false;addEventListener('beforeunload',e=>{if(UNS)e.preventDefault()});co
 $('#tab-av').addEventListener('change',e=>{if(e.target.id!=='c-day'&&e.target.id!=='c-bday')dirty();});
 $('#tab-av').addEventListener('click',e=>{if(e.target.closest('[data-rm],#c-slots [data-t]'))dirty();});
 $('#c-save').onclick=async()=>{const w=warnCfg();if(w){alert(w);return;}CFG.capacity=+$('#c-cap').value;CFG.open=$('#c-open').value;CFG.close=$('#c-close').value;CFG.leadMin=+$('#c-lead').value;CFG.weeklyClosed=[...document.querySelectorAll('#c-wk input:not(:checked)')].map(x=>+x.value);
-  try{const j=await api('POST',{config:CFG});CFG=j.config;fillCfg();UNS=false;$('#c-ok').className='saved';$('#c-ok').textContent='Enregistré ✓';setTimeout(()=>{if(!UNS)$('#c-ok').textContent=''},2500);}catch(e){if(e.message!=='auth')alert(e.msg||'Erreur, réessayez.');}};
+  try{const j=await api('POST',{config:CFG});CFG=j.config;fillCfg();UNS=false;$('#c-ok').className='saved';$('#c-ok').textContent='Enregistré ✓';setTimeout(()=>{if(!UNS)$('#c-ok').textContent=''},2500);}catch(e){if(e.code==='cfg'){try{const j=await api('GET');CFG=j.config;fillCfg();UNS=false}catch(x){}}if(e.message!=='auth')alert(e.msg||'Erreur, réessayez.');}};
 $('#out').onclick=async()=>{try{await acct({op:'logout'},KEY)}catch(e){}setKey('');location.reload();};
 $('#csv').onclick=()=>{const cols=[['Référence','ref'],['Statut','status'],['Jour','date'],['Heure','time'],['Nom','name'],['Téléphone',b=>String(b.tel||'').replace(/^\+/,'00')],['Soin','service'],['Durée','duration'],['Personnes','persons'],['Prix total (DH)','total'],['Type',b=>b.channel==='carte'?'Carte':b.channel==='equipe'?'Équipe':'WhatsApp'],['Payé le',b=>(b.paidAt||'').slice(0,10)],['Bon cadeau pour','giftName'],['Message du client','note'],['Note interne','adminNote'],['Reçue le',b=>new Date(b.createdAt).toLocaleString('fr-FR')]];
   const cell=v=>{v=String(v??'');if(/^[=+\-@\t]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
@@ -319,7 +321,7 @@ $('#d-list').innerHTML=Object.keys(OPT).map(k=>`<option value="${esc(k)}">${dh(O
 $('#d-dur').innerHTML=['30 min','45 min','1 h','1 h 30 min','2 h','2 h 30 min','3 h','4 h'].map(d=>`<option>${d}</option>`).join('');
 const unit=()=>{const n=$('#d-svc').value.trim(),d=$('#d-dur').value;return (OPT[n+' – '+d]||{}).price||0;};
 const price=()=>{const u=unit();if(u&&!$('#d-total').disabled)$('#d-total').value=u*(+$('#d-nb').value||1);};
-$('#d-svc').addEventListener('input',()=>{const o=OPT[$('#d-svc').value];if(o){$('#d-svc').value=o.name;$('#d-dur').value=o.dur;price();}});$('#d-dur').onchange=price;$('#d-nb').onchange=price;
+$('#d-svc').addEventListener('input',()=>{const o=OPT[$('#d-svc').value];if(o){$('#d-svc').value=o.name;$('#d-dur').value=o.dur;}price();});$('#d-dur').onchange=price;$('#d-nb').onchange=price;
 function openD(b){ED=b;LAST='';const paying=!!(b&&!b.paidAt&&b.sessionId&&b.status==='paiement en cours'),paid=!!(b&&b.paidAt)||paying,g=!!(b&&b.gift);$('#dg').classList.toggle('gift',g);$('#dg-t').textContent=b?'Modifier la réservation':'Ajouter une réservation';
   $('#dg-p').textContent=b?b.ref+(paying?' · paiement en ligne en cours\u00a0: le soin et le prix ne changent pas.':paid?' · déjà payée en ligne\u00a0: le soin et le prix ne changent pas.':''):'Client au téléphone ou sur place. L’heure sera bloquée sur le site.';
   const hs=HRS.filter(h=>h!=='23:59');$('#d-time').innerHTML='<option value="">—</option>'+(b&&b.time&&!hs.includes(b.time)?[b.time,...hs]:hs).map(h=>`<option value="${h}">${h.replace(':','h')}</option>`).join('');

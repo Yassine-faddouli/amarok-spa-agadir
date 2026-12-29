@@ -85,6 +85,7 @@ if (ty) {
   const q = new URLSearchParams(location.search);
   const local = store.get('amk-last');
   const ref = (q.get('ref') || (local && local.ref) || '').toUpperCase();
+  if (!ref) location.replace('/de/'); // opened by hand, without a booking: nothing to show here
   const show = (b, state) => {
     const first = b.name ? b.name.split(' ')[0] : '';
     const paid = state === 'payé' || state === 'terminé';

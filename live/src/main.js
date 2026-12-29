@@ -64,12 +64,14 @@ async function adminPage(e, env) {
 async function bookingPage(e, env, path, bare, L) { // the code step goes in front of the WhatsApp button, only when its key is set
   if (bare !== '/reservation' || !key()) return env.ASSETS.fetch(e);
   const { r, h } = await plain(e, env); if (!h) return r;
-  return new Response((await r.text()).replace(/<script src="((?:\/\w\w)?\/app\.js\?v=\w+)"[^>]*><\/script>/, (s, u) => `<script src="/otp/verif.js?v=3"></script><script src="/otp/resa.js?v=3"></script>` + s.replace(u, '/otp' + u)), { status: 200, headers: h });
+  return new Response((await r.text()).replace(/<script src="((?:\/\w\w)?\/app\.js\?v=\w+)"[^>]*><\/script>/, (s, u) => `<script src="/otp/verif.js?v=4"></script><script src="/otp/resa.js?v=4"></script>` + s.replace(u, '/otp' + u)), { status: 200, headers: h });
 }
 
 globalThis.__amk = {
+  // one home or phone has a whole block of IPv6 addresses: its first half counts as one visitor
+  net(a) { if (!a.includes(':')) return a; const [h, t] = a.split('::'), l = h ? h.split(':') : [], r = t ? t.split(':') : []; return [...l, ...(t === undefined ? [] : Array(Math.max(0, 8 - l.length - r.length)).fill('0')), ...r].slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); },
   tel: vt => key() ? otpTel(key(), vt) : null,
-  otp: (b, ip) => otpApi({ key: key(), base: zt.OTP_API_BASE, ip, limit: (n, m, s) => x('otp-' + n, m, s), phone: v => { const q = ne(g(v, 30).replace(/^00/, '+'), 'MA'); return q && q.isValid() ? q.number : null; } }, b),
+  otp: (b, ip, from) => otpApi({ key: key(), base: zt.OTP_API_BASE, ip, from, limit: (n, m, s) => x('otp-' + n, m, s), phone: v => { const q = ne(g(v, 30).replace(/^00/, '+'), 'MA'); return q && q.isValid() ? q.number : null; } }, b),
   // wrong references: 15 a day for one visitor
   missed: async ip => { const r = await zt.DB.prepare('SELECT n FROM rl WHERE k = ? AND exp > ?').bind('miss:' + ip, Math.floor(Date.now() / 1000)).first(); return !!r && r.n >= 15; },
   miss: ip => x('miss:' + ip, 1e9, 86400),
@@ -101,7 +103,11 @@ globalThis.__amk = {
   async account(e, b, ip) {
     if (e.method === 'GET' && !e.headers.get('x-admin-key')) { const [s, j] = await or(e, b, ip); return [s, { ...j, code: await staff.salt() }]; }
     if (b.op === 'login') {
-      if (!b.code) return null; const k = ['tcode:' + ip, 'tcodd:' + ip];
+      if (!b.code) { // the owner's password: also 40 tries a day, given back when it is right
+        const k = ['login:' + ip, 'logd:' + ip]; if (await x(k[1], 40, 86400)) return [429, { error: 'Trop d’essais aujourd’hui. Réessayez demain.' }];
+        const r = await or(e, b, ip); if (r[0] === 200) await zt.DB.batch(k.map(n => zt.DB.prepare('DELETE FROM rl WHERE k = ?').bind(n))); return r;
+      }
+      const k = ['tcode:' + ip, 'tcodd:' + ip];
       if (await x(k[0], 10, 600) || await x(k[1], 40, 86400)) return [429, { error: 'Trop d’essais. Réessayez dans 10 minutes.' }];
       const token = await staff.login(b.code); if (token) { await zt.DB.batch(k.map(n => zt.DB.prepare('DELETE FROM rl WHERE k = ?').bind(n))); return [200, { token }]; }
       const r = await or(e, b, ip); return r[0] === 401 ? [401, { error: 'Ce code n’est plus valable. Demandez-en un nouveau au propriétaire.' }] : r; // the owner's password can look like a code
