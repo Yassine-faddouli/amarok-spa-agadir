@@ -16,8 +16,8 @@ if (form) {
   const item = cat[id], gift = q.get('gift') === '1';
   let opt = 0;
   document.body.classList.toggle('is-gift', gift);
-  if (gift) { $('#f-title').textContent = 'Ihr Gutschein'; document.title = 'Gutschein: ' + item.name + ' – Amarok Spa'; }
-  $('#s-name').textContent = item.name; $('#s-desc').textContent = item.desc;
+  if (gift) { $('#f-title').textContent = 'Ihr Gutschein'; $('#f-sub').textContent = 'Schritt 1 von 3 · Sagen Sie uns, für wen es ist.'; document.title = 'Gutschein: ' + item.name + ' – Amarok Spa'; }
+  $('#s-name').textContent = item.name.replace(/([a-zäöüß])(massage|behandlung)(?![a-z])/g, '$1\u00ad$2'); $('#s-desc').textContent = item.desc;
   $('#s-ic').innerHTML = (window.ICONS || {})[item.icon] || '';
   const durs = $('#s-durs');
   durs.innerHTML = item.opts.map((o, i) => `<label><input type="radio" name="dur" value="${i}" ${i === 0 ? 'checked' : ''}><span>${esc(o.lbl || o.dur)} · ${dh(o.price)}</span></label>`).join('');
@@ -46,7 +46,7 @@ if (form) {
   if (!gift && window.AmkCal) cal = window.AmkCal($('#p-cal'), { dateInput: $('#p-date'), timeInput: $('#p-time'), getDur: () => item.opts[opt].dur, getPersons: () => +pers.value || 1, onChange: (d, t) => { if (d && t) err(''); } });
   if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('Zahlung nicht abgeschlossen. Ihre Angaben sind gespeichert: Sie können es erneut versuchen.', 1), 900);
 
-  addEventListener('pageshow', e => { if (!e.persisted) return; const b = $('#p-go'); b.disabled = false; b.querySelector('span').textContent = 'Mit Karte zahlen'; cal && cal.refresh(true); });
+  addEventListener('pageshow', e => { if (!e.persisted) return; const l = store.get('amk-last'); if (l && l.paid) { location.replace(location.pathname.replace(/payer\/?$/, 'merci/') + '?ref=' + l.ref); return; } /* "Back" after paying: show the paid booking, never the pay button again */ const b = $('#p-go'); b.disabled = false; b.querySelector('span').textContent = 'Mit Karte zahlen'; cal && cal.refresh(true); });
   // card payment not connected yet: say it at once, not after the form is filled
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);

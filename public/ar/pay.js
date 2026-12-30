@@ -16,7 +16,7 @@ if (form) {
   const item = cat[id], gift = q.get('gift') === '1';
   let opt = 0;
   document.body.classList.toggle('is-gift', gift);
-  if (gift) { $('#f-title').textContent = 'قسيمة هديتك'; document.title = 'إهداء ' + item.name + ' – Amarok Spa'; }
+  if (gift) { $('#f-title').textContent = 'قسيمة هديتك'; $('#f-sub').textContent = 'الخطوة 1 من 3 · أخبرنا لمن تهديه.'; document.title = 'إهداء ' + item.name + ' – Amarok Spa'; }
   $('#s-name').textContent = item.name; $('#s-desc').textContent = item.desc;
   $('#s-ic').innerHTML = (window.ICONS || {})[item.icon] || '';
   const durs = $('#s-durs');
@@ -46,7 +46,7 @@ if (form) {
   if (!gift && window.AmkCal) cal = window.AmkCal($('#p-cal'), { dateInput: $('#p-date'), timeInput: $('#p-time'), getDur: () => item.opts[opt].dur, getPersons: () => +pers.value || 1, onChange: (d, t) => { if (d && t) err(''); } });
   if (q.get('annule')) setTimeout(() => window.__toast && window.__toast('لم يكتمل الدفع. معلوماتك محفوظة: يمكنك المحاولة مجدداً.', 1), 900);
 
-  addEventListener('pageshow', e => { if (!e.persisted) return; const b = $('#p-go'); b.disabled = false; b.querySelector('span').textContent = 'ادفع بالبطاقة'; cal && cal.refresh(true); });
+  addEventListener('pageshow', e => { if (!e.persisted) return; const l = store.get('amk-last'); if (l && l.paid) { location.replace(location.pathname.replace(/payer\/?$/, 'merci/') + '?ref=' + l.ref); return; } /* "Back" after paying: show the paid booking, never the pay button again */ const b = $('#p-go'); b.disabled = false; b.querySelector('span').textContent = 'ادفع بالبطاقة'; cal && cal.refresh(true); });
   // card payment not connected yet: say it at once, not after the form is filled
   const closed = on => { document.body.classList.toggle('nopay-on', on); form.hidden = on; $('#nopay').hidden = !on; };
   if (store.get('amk-nopay')) closed(true);

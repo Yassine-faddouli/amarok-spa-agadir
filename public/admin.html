@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/favicon.ico?v=cd2785bf" sizes="any"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=d6d72748">
 <link rel="preload" as="font" type="font/woff2" href="/fonts/work-sans.woff2?v=94621f7a" crossorigin><link rel="preload" as="font" type="font/woff2" href="/fonts/playfair.woff2?v=55dee710" crossorigin>
-<link rel="stylesheet" href="/style.css?v=6224efa8">
+<link rel="stylesheet" href="/style.css?v=2450d5b8">
 <style>@font-face{font-family:'Work Sans';font-weight:100 900;font-display:swap;src:url(/fonts/work-sans.woff2?v=94621f7a) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-display:swap;src:url(/fonts/playfair.woff2?v=55dee710) format('woff2')}
 @font-face{font-family:'Playfair Display';font-weight:400 900;font-style:italic;font-display:swap;src:url(/fonts/playfair-italic.woff2?v=678d258f) format('woff2')}
@@ -181,8 +181,8 @@ dialog:not([open]){display:none}dialog[open]{position:fixed;inset:0;z-index:50}.
         <p id="pz-state">Chargement…</p>
         <div id="pz-form"><label for="pz-key">Clé API Manza</label>
         <div class="row"><input id="pz-key" type="password" autocomplete="off" spellcheck="false" placeholder="sk_live_…" style="flex:1;min-width:min(260px,100%)"><button class="btn btn-t btn-sm" type="button" id="pz-go">Connecter</button></div>
+        <p class="ferr" id="pz-err" role="alert" style="color:#f0a294;font-size:15px;line-height:1.5;margin:12px 0 0"></p>
         <ol class="stp"><li>Ouvrez le compte Manza <b>d’Amarok</b> : Paramètres → Développeur → Clés API → Créer.</li><li>Permissions : <b>Sessions de paiement</b> (Lecture + Écriture) et <b>Comptes</b> (Lecture), rien d’autre. Adresses IP : laisser vide.</li><li>Copiez la clé, collez-la ici, puis touchez <b>Connecter</b>. Le site teste la clé avant de l’enregistrer.</li></ol></div>
-        <p class="ferr" id="pz-err"></p>
       </div></div></div>
     <div id="tab-acct" hidden><div class="av">
       <div class="kpi"><h3>Mot de passe</h3><p>Choisissez votre propre mot de passe (10 caractères minimum).</p>
