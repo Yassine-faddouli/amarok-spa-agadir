@@ -33,6 +33,13 @@ sub('" (avant : "+v+")":"")','" (avant : "+v+")":"")+($p!==f.total?" (prix avant
 sub('i={...o,capacity:','i={...o,by:$by,at:O(),capacity:')
 sub('if(t.config){let a=t.config,o=await H(),','if(t.config){let $o=await H();if($o.at&&$o.at!==t.config.at)return[409,{code:"cfg",error:"Ces r\\xE9glages viennent d\\u2019\\xEAtre modifi\\xE9s par "+($o.by==="admin"?"le propri\\xE9taire":$o.by)+". Voici la derni\\xE8re version : refaites votre changement."}];let a=t.config,o=$o,')
 sub('a==="/api/account"?await or(e,o,i):','a==="/api/account"?await __amk.account(e,o,i)||await or(e,o,i):'); sub('{error:"Mot de passe incorrect."}','{error:"Mot de passe ou code incorrect."}')
+# Manza: the open account in dirhams, the exact reason of a refusal, a key pasted with spaces or quotes
+sub('.find(d=>(d.currency_code||d.currency||"").toUpperCase()==="MAD");return r?r.id:null}','.filter(d=>(d.currency_code||d.currency||"").toUpperCase()==="MAD"),$o=r.find(__amk.open);return $o?$o.id:r.length?!1:null}')
+sub('if(!r.ok)return{ok:!1,step:"accounts",status:r.status};let d=Zd(await r.json().catch(()=>({})));if(!d)return{ok:!1,step:"none",status:200};','if(!r.ok)return{ok:!1,step:"accounts",status:r.status,type:await __amk.why(r)};let d=Zd(await r.json().catch(()=>({})));if(!d)return{ok:!1,step:d===!1?"closed":"none",status:200};')
+sub('!o.ok)return console.error("manza test",o.status,(await o.text()).slice(0,300)),{ok:!1,step:"write",status:o.status};','!o.ok)return{ok:!1,step:"write",status:o.status,type:await __amk.why(o)};')
+sub('{ok:!1,step:"read",status:$.status}}n(qt,','{ok:!1,step:"read",status:$.status,type:await __amk.why($)}}n(qt,')
+sub('let a=g(t.manzaKey,300);if(!/^sk_live_','let a=g(t.manzaKey,300).replace(/[\\s"\'\\u00ab\\u00bb\\u201c\\u201d\\u2019]/g,"");if(/^pk_/.test(a))return[400,{error:"Ceci est la cl\\xE9 publique (pk_). Copiez la cl\\xE9 secr\\xE8te : elle commence par sk_live_."}];if(!/^sk_live_')
+sub('let o=await qt(a,r);if(!o.ok){let i=','let o=await qt(a,r).catch(i=>(console.error(i),{ok:!1,step:"net",status:0}));if(!o.ok){let $w=__amk.reason(o);if($w)return[400,{error:$w+" Rien n\\u2019a \\xE9t\\xE9 enregistr\\xE9."}];let i=')
 k='export{A2 as default};'; assert b.count(k)==1; open('dist/worker.js','w',encoding='utf8',newline='').write(b.replace(k,a+k))
 P
 node --check --input-type=module < dist/worker.js && ls -l dist/worker.js | awk '{print $5}'

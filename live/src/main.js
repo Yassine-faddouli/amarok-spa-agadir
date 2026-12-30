@@ -68,6 +68,16 @@ async function bookingPage(e, env, path, bare, L) { // the code step goes in fro
 }
 
 globalThis.__amk = {
+  // Manza: is this account usable, why was a call refused, and how to say it to the owner
+  open: a => !a.status || a.status === 'open',
+  why: async r => { const t = await r.text().catch(() => ''); console.error('manza test', r.status, t.slice(0, 300)); try { return JSON.parse(t).error.type || ''; } catch { return ''; } },
+  reason: o => ({
+    entity_inactive: 'Votre compte Manza n’est pas encore activé. Terminez son activation dans Manza, puis collez la clé à nouveau.',
+    entity_restricted: 'Manza a mis votre compte en pause. Écrivez à leur support, puis collez la clé à nouveau.',
+    ip_not_allowed: 'Cette clé est limitée à certaines adresses IP. Dans Manza, videz la liste d’adresses IP de la clé, puis collez-la à nouveau.',
+    forbidden_error: 'Manza n’a pas encore activé cet accès sur votre compte. Demandez-leur d’activer le paiement par carte sur votre site (« checkout sessions »), puis collez la clé à nouveau.'
+  }[o.type] || (o.status === 429 ? 'Trop d’essais en peu de temps. Attendez une minute, puis réessayez.' : o.step === 'net' ? 'Manza ne répond pas. Réessayez dans un instant.'
+    : o.step === 'closed' ? 'Votre compte en dirhams n’est pas encore ouvert chez Manza. Attendez son ouverture, puis collez la clé à nouveau.' : '')),
   // one home or phone has a whole block of IPv6 addresses: its first half counts as one visitor
   net(a) { if (!a.includes(':')) return a; const [h, t] = a.split('::'), l = h ? h.split(':') : [], r = t ? t.split(':') : []; return [...l, ...(t === undefined ? [] : Array(Math.max(0, 8 - l.length - r.length)).fill('0')), ...r].slice(0, 4).map(x => x.replace(/^0+(?=.)/, '')).join(':'); },
   tel: vt => key() ? otpTel(key(), vt) : null,
